@@ -362,6 +362,19 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .sit .sia { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; } .sit .sia span { font-size: 11.5px; color: var(--mute); white-space: nowrap; } .sit .sia input { flex: 1; min-width: 0; }
 .supit { margin-top: 10px; border-top: 1px dashed var(--line); } .sit { display: grid; grid-template-columns: 26px 92px 190px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; } .sit .no { font-size: 12px; color: var(--mute); text-align: right; }
 @media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .sia { grid-column: 2 / 4; flex-direction: column; align-items: stretch; gap: 3px; } .sit .sia input[type=text] { grid-column: auto; } .sit .btn { grid-column: 2 / 4; } }
+.lcards, .mo { display: none; }
+@media (max-width: 760px) {
+  label.note input[type=checkbox] { width: 22px; height: 22px; }
+  .lcards { display: block; } .tw.ltab, .dk { display: none; } .mo { display: block; } .st-t .hm { display: none; }
+  .lc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--sh1); }
+  .lc .l1 { display: flex; align-items: center; gap: 8px; } .lc .l1 b { flex: 1; min-width: 0; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lc .no { color: var(--mute); font-size: 12px; min-width: 18px; }
+  .lc .l2 { margin: 4px 0 6px 26px; font-size: 12.5px; color: var(--ink2); } .lc .l3 { margin-left: 26px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; } .lc .l3 b { color: var(--ink); } .lc .l3 .bad b { color: var(--bad); }
+  .lsum { text-align: right; font-size: 12.5px; color: var(--ink2); padding: 4px 4px 10px; font-variant-numeric: tabular-nums; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; } .filters .sp { display: none; } .filters .ft-i { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; } .filters .ft-i:first-child { grid-column: 1 / 3; } .filters .ft-i span { font-size: 11.5px; } .filters .btn { width: 100%; }
+  .tiles { grid-template-columns: 1fr 1fr; align-items: start; gap: 10px; }
+  .tile { padding: 12px 12px 10px 16px; } .tile .l { font-size: 12px; } .tile .v { font-size: 19px; margin: 3px 0; white-space: nowrap; letter-spacing: -.03em; } .tile .v small { font-size: 12px; font-weight: 600; margin-left: 1px; } .tile .s { font-size: 11.5px; }
+  .st-t td.n { padding: 8px 4px; font-size: 12.5px; } .st-t td.c, .st-t th { padding: 8px 3px; font-size: 12.5px; }
+}
 .pp.rp { width: 612px; font-family: "Noto Sans KR","Pretendard","맑은 고딕","Malgun Gothic",sans-serif; font-size: 11.5px; color: #111; line-height: 1.5; }
 .rp-co { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; } .rp-ad { text-align: center; font-size: 9.5px; color: #444; margin: 3px 0 8px; padding-bottom: 7px; border-bottom: 2px solid #000; }
 .rp-t { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .06em; margin: 16px 0 3px; } .rp-s { text-align: center; font-size: 11px; color: #333; margin-bottom: 14px; }
@@ -733,11 +746,13 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var nT = sumY(cp, S.cy) + sumY(cr, S.cy), aT = sumY(ap, S.cy) + sumY(ar, S.cy), pT = sumY(pp, S.cy);
     var tile = function (l, v, sub) { return '<div class="tile"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + sub + "</div></div>"; };
     var h = '<div class="bar"><h2 style="margin:0;font-size:17px">연도별 통계</h2><select data-s="cy" aria-label="연도 선택" style="width:auto">' + yl.map(function (y) { return '<option value="' + y + '"' + (y === S.cy ? " selected" : "") + ">" + y + "년</option>"; }).join("") + '</select><span class="note">계약일 기준 (재검토는 계약일, 없으면 접수일)</span><span class="sp"></span><button type="button" class="btn pri" data-act="stats-pdf"' + (S.gen ? " disabled" : "") + '>보고서 PDF</button></div>' +
-      '<div class="tiles">' + tile(S.cy + "년 검토 횟수", nT + "건", "용역 " + sumY(cp, S.cy) + " + 재검토 " + sumY(cr, S.cy)) + tile(S.cy + "년 계약금액 (VAT 포함)", won(aT) + "원", "용역 " + won(sumY(ap, S.cy)) + " · 재검토 " + won(sumY(ar, S.cy))) + tile("입금 완료", won(pT) + "원", "입금한 건의 금액") + tile("미수금", won(aT - pT) + "원", "아직 입금 전") + "</div>";
-    h += '<section class="card"><h2>월별 검토 횟수 <small>' + S.cy + "년</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 검토", cp) + rowOf("재검토", cr) + rowOf("합계", both(cp, cr), false, true) + "</tbody></table></div></section>";
-    h += '<section class="card"><h2>월별 계약금액 <small>' + S.cy + "년 · VAT 포함(원)</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 계약금액", ap, true) + rowOf("재검토 금액", ar, true) + rowOf("합계", both(ap, ar), true, true) + rowOf("입금 완료", pp, true) + "</tbody></table></div></section>";
-    h += '<section class="card"><h2>연도별 합계</h2><div class="tw"><table class="t st-t"><thead><tr><th>연도</th><th>검토 횟수</th><th>용역</th><th>재검토</th><th>계약금액 (VAT 포함)</th><th>입금 완료</th><th>미수금</th></tr></thead><tbody>' +
-      yl.map(function (y) { var n1 = sumY(cp, y), n2 = sumY(cr, y), a = sumY(ap, y) + sumY(ar, y), q = sumY(pp, y); return "<tr><td class=\"c\">" + y + "년</td><td class=\"c\" style=\"font-weight:700\">" + (n1 + n2) + "건</td><td class=\"c\">" + n1 + "</td><td class=\"c\">" + n2 + "</td><td class=\"n\">" + won(a) + "</td><td class=\"n\">" + won(q) + "</td><td class=\"n\">" + won(a - q) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
+      '<div class="tiles">' + tile("검토 횟수", nT + "건", "용역 " + sumY(cp, S.cy) + " + 재검토 " + sumY(cr, S.cy)) + tile("계약금액 (VAT 포함)", won(aT) + "<small>원</small>", "용역 " + won(sumY(ap, S.cy)) + " · 재검토 " + won(sumY(ar, S.cy))) + tile("입금 완료", won(pT) + "<small>원</small>", "입금한 건의 금액") + tile("미수금", won(aT - pT) + "<small>원</small>", "아직 입금 전") + "</div>";
+    var mrows = ""; for (var mm = 1; mm <= 12; mm++) { var k2 = S.cy + "-" + pad(mm), n3 = (cp[k2] || 0) + (cr[k2] || 0), a3 = (ap[k2] || 0) + (ar[k2] || 0), q3 = pp[k2] || 0, z = function (v, f) { return v ? (f ? won(v) : v) : '<span style="color:var(--mute)">-</span>'; }; mrows += "<tr><td class=\"c\">" + mm + "월</td><td class=\"c\">" + z(n3) + '</td><td class="n">' + z(a3, 1) + '</td><td class="n">' + z(q3, 1) + '</td><td class="n">' + z(a3 - q3, 1) + "</td></tr>"; }
+    h += '<section class="card mo"><h2>월별 현황 <small>' + S.cy + '년 · 금액 VAT 포함(원)</small></h2><div class="tw"><table class="t st-t"><thead><tr><th>월</th><th>건수</th><th>계약금액</th><th>입금</th><th>미수</th></tr></thead><tbody>' + mrows + '<tr style="font-weight:700;background:var(--surface2)"><td class="c">합계</td><td class="c">' + nT + '</td><td class="n">' + won(aT) + '</td><td class="n">' + won(pT) + '</td><td class="n">' + won(aT - pT) + "</td></tr></tbody></table></div></section>";
+    h += '<section class="card dk"><h2>월별 검토 횟수 <small>' + S.cy + "년</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 검토", cp) + rowOf("재검토", cr) + rowOf("합계", both(cp, cr), false, true) + "</tbody></table></div></section>";
+    h += '<section class="card dk"><h2>월별 계약금액 <small>' + S.cy + "년 · VAT 포함(원)</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 계약금액", ap, true) + rowOf("재검토 금액", ar, true) + rowOf("합계", both(ap, ar), true, true) + rowOf("입금 완료", pp, true) + "</tbody></table></div></section>";
+    h += '<section class="card"><h2>연도별 합계</h2><div class="tw"><table class="t st-t"><thead><tr><th>연도</th><th>횟수</th><th class="hm">용역</th><th class="hm">재검토</th><th>계약금액</th><th>입금 완료</th><th>미수금</th></tr></thead><tbody>' +
+      yl.map(function (y) { var n1 = sumY(cp, y), n2 = sumY(cr, y), a = sumY(ap, y) + sumY(ar, y), q = sumY(pp, y); return "<tr><td class=\"c\">" + y + "년</td><td class=\"c\" style=\"font-weight:700\">" + (n1 + n2) + "건</td><td class=\"c hm\">" + n1 + "</td><td class=\"c hm\">" + n2 + "</td><td class=\"n\">" + won(a) + "</td><td class=\"n\">" + won(q) + "</td><td class=\"n\">" + won(a - q) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
     return '<div class="stack">' + h + "</div>";
   }
   async function makeStatsPdf() {
@@ -837,7 +852,10 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<label class="ft-i"><span>입금</span><select id="s-pay" data-s="pay"><option value="all">전체</option><option value="un"' + (S.pay === "un" ? " selected" : "") + ">미입금만</option></select></label>" +
       '<span class="sp"></span><button type="button" class="btn" data-act="csv">CSV 저장</button><button type="button" class="btn pri" data-act="newp">+ 새 용역 등록</button></div>' +
       (pre ? '<p class="note" style="margin-bottom:8px">계약 전(견적 단계) ' + pre + "건은 계약일을 입력하면 대장에 들어옵니다.</p>" : "") +
-      (rows.length ? '<div class="tw"><table class="t"><thead><tr><th>No</th><th>용역명</th><th>거래처명</th><th>검토구분</th><th>계약일</th><th>제출일</th><th>검토비용<br>(공급가액)</th><th>부가세</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>누계<br>검토비용</th><th>누계<br>건수</th><th>재검토<br>횟수</th><th>재검토<br>누계비용</th><th>비고</th></tr></thead><tbody>' + body +
+      (rows.length ? '<div class="lcards">' + view.slice((S.page - 1) * PER, S.page * PER).map(function (p) {
+        var a = amounts(feeOf(p, c), c), un = a.total == null ? null : p.paidAt ? 0 : a.total;
+        return '<div class="lc" data-act="open" data-id="' + p.id + '" data-back="ledger"><div class="l1"><span class="no">' + p.no + '</span><b>' + esc(p.name) + '</b>' + (a.fee == null ? "" : p.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</div><div class="l2">' + esc(p.client || "거래처 미입력") + ' · ' + esc(p.kind) + ' · 계약 ' + sd(p.contractedAt) + '</div><div class="l3"><span>합계 <b>' + won(a.total) + '</b>원</span>' + (un ? '<span class="bad">미수 <b>' + won(un) + '</b>원</span>' : "") + '</div></div>';
+      }).join("") + '<div class="lsum">합계 ' + view.length + '건 · ' + won(tt) + '원 · 미수 ' + won(tm) + '원</div></div><div class="tw ltab"><table class="t"><thead><tr><th>No</th><th>용역명</th><th>거래처명</th><th>검토구분</th><th>계약일</th><th>제출일</th><th>검토비용<br>(공급가액)</th><th>부가세</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>누계<br>검토비용</th><th>누계<br>건수</th><th>재검토<br>횟수</th><th>재검토<br>누계비용</th><th>비고</th></tr></thead><tbody>' + body +
         '</tbody><tfoot><tr><td></td><td colspan="5">합계 (' + view.length + '건)</td><td class="nu">' + won(tf) + '</td><td class="nu">' + won(tv) + '</td><td class="nu">' + won(tt) + '</td><td colspan="3"></td><td class="nu">' + won(tm) + '</td><td colspan="2"></td><td class="c">' + trc + '</td><td class="nu">' + won(trf) + '</td><td></td></tr></tfoot></table></div>' + pagerHTML(pages, view.length) + ''
         : '<div class="card empty"><h2>계약된 용역이 없습니다</h2><p>용역 상세에서 계약일을 입력하면 자동으로 대장에 올라옵니다.</p></div>');
   }
@@ -1076,7 +1094,8 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     catch (e) { toast(e && e.message ? e.message : "직인을 등록하지 못했습니다."); }
   }
   function importCard() {
-    var bk = '<section class="card"><h2>백업 내려받기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">용역·재검토·거래처·설정을 한 파일로 저장합니다. 자동 백업과 별개로 가끔 받아 두세요. 아래 「자료 가져오기」로 다시 넣을 수 있습니다.</p><button type="button" class="btn pri" data-act="bkp-json">백업 파일 내려받기</button></section>';
+    var bk = '<section class="card"><h2>백업 내려받기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">용역·재검토·거래처·설정을 한 파일로 저장합니다. 자동 백업과 별개로 가끔 받아 두세요. 아래 「자료 가져오기」로 다시 넣을 수 있습니다.</p><button type="button" class="btn pri" data-act="bkp-json">백업 파일 내려받기</button></section>'+
+      '<section class="card"><h2>엑셀 백업 (.xlsx)</h2><p class="note" style="margin-bottom:8px">계약관리대장·재검토·거래처를 시트별로 담은 엑셀 파일입니다. 열어서 보고 정렬하는 용도이며, 프로그램에 다시 가져오는 복원용은 위의 JSON 백업입니다.</p><button type="button" class="btn pri" data-act="bkp-xlsx">엑셀로 내려받기</button></section>';
     if (!window.GW || !window.GW.bulkSet) return bk;
     return bk + '<section class="card"><h2>자료 가져오기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">보관해 둔 자료 파일(용역·재검토·거래처)을 한꺼번에 넣습니다. 이미 있는 항목(같은 번호)은 건드리지 않고 없는 것만 추가합니다.</p><button type="button" class="btn" data-act="imp">JSON 파일 선택</button><input type="file" id="imp-f" accept=".json,application/json" hidden></section>';
   }
@@ -1434,6 +1453,13 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (a === "seal-del") { edit("g", b.dataset.k, { img: "", updatedAt: Date.now() }, 0); flushAll(); render(); return toast("삭제했습니다."); }
     if (a === "presend") { var pq = get("p", id); edit("p", id, { preSend: pq && pq.preSend ? "" : "1" }, 0); return render(); }
     if (a === "stats-pdf") { flushAll(); return makeStatsPdf(); }
+    if (a === "bkp-xlsx") {
+      flushAll(); var xb = await xlsxBlob(backupSheets()), xd = null;
+      try { xd = await (window.GW ? window.GW.downloads() : window.claude.use("downloads")); } catch (e) {}
+      if (!xd) return toast("이 화면에서는 파일 저장을 쓸 수 없습니다.");
+      try { await xd.save({ filename: "안전관리계획서검토_백업_" + today() + ".xlsx", data: xb }); toast("엑셀 파일을 저장했습니다."); } catch (e) { if (!e || e.code !== "declined") toast("파일을 저장하지 못했습니다."); }
+      return;
+    }
     if (a === "bkp-json") {
       flushAll(); var out = { app: "안전관리계획서 검토관리", exportedAt: new Date().toISOString(), projects: {}, rereviews: {}, clients: {}, config: {} };
       [["p", "projects"], ["r", "rereviews"], ["c", "clients"], ["g", "config"]].forEach(function (m) { S.docs[m[0]].forEach(function (_, id) { out[m[1]][id] = get(m[0], id); }); });
@@ -1459,12 +1485,52 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     }
   }
   function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function ledgerCsv() {
+  function ledgerRows2() {
     var c = cfg(), rows = [["No", "용역명", "거래처명", "검토구분", "계약일", "제출일", "검토비용(공급가액)", "부가세", "합계금액", "계산서발행일", "입금일", "입금여부", "미수금", "누계 검토비용", "누계 건수", "재검토 횟수", "재검토 누계비용", "총공사비", "대지위치", "비고"]];
     ledgerRows().forEach(function (p) { var a = amounts(feeOf(p, c), c), rs = rrOf(p.id);
       rows.push([p.no, p.name, p.client, p.kind, p.contractedAt, p.confirmSentAt || "", a.fee == null ? "" : a.fee, a.vat == null ? "" : a.vat, a.total == null ? "" : a.total, p.invoiceAt || "", p.paidAt || "", a.fee == null ? "" : p.paidAt ? "입금완료" : "미입금", a.total == null ? "" : p.paidAt ? 0 : a.total, p.cum == null ? "" : p.cum, p.cnt == null ? "" : p.cnt, rs.length, rs.reduce(function (s, r) { return s + (reFee(r, c) || 0); }, 0), p.totalCost || "", p.site || "", p.memo || ""]); });
-    return "﻿" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n");
+    return rows;
   }
+  /* ---- 엑셀(.xlsx) 백업: JSZip으로 직접 생성 ---- */
+  function xlsxBlob(sheets) {
+    var X = function (v) { return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    var col = function (i) { var s2 = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s2 = String.fromCharCode(65 + (i - 1) % 26) + s2; return s2; };
+    var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', z = new JSZip();
+    var ct = H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+    var wb = H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>', rl = H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+    sheets.forEach(function (sh, n) {
+      var k = n + 1, w = [], xml = H + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+      sh.rows.forEach(function (row) { row.forEach(function (v, i) { var l = Math.min(40, String(v == null ? "" : v).length * 1.6 + 2); if (!w[i] || w[i] < l) w[i] = l; }); });
+      if (w.length) xml += "<cols>" + w.map(function (x, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.max(8, x) + '" customWidth="1"/>'; }).join("") + "</cols>";
+      xml += "<sheetData>" + sh.rows.map(function (row, ri) {
+        return '<row r="' + (ri + 1) + '">' + row.map(function (v, i) {
+          var ref = col(i) + (ri + 1), st = ri === 0 ? ' s="1"' : "";
+          if (v === "" || v == null) return "";
+          if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '"' + st + "><v>" + v + "</v></c>";
+          return '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + X(v) + "</t></is></c>";
+        }).join("") + "</row>";
+      }).join("") + "</sheetData></worksheet>";
+      z.file("xl/worksheets/sheet" + k + ".xml", xml);
+      ct += '<Override PartName="/xl/worksheets/sheet' + k + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+      wb += '<sheet name="' + X(sh.name).slice(0, 31) + '" sheetId="' + k + '" r:id="rId' + k + '"/>';
+      rl += '<Relationship Id="rId' + k + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + k + '.xml"/>';
+    });
+    z.file("[Content_Types].xml", ct + "</Types>");
+    z.file("_rels/.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    z.file("xl/workbook.xml", wb + "</sheets></workbook>");
+    z.file("xl/_rels/workbook.xml.rels", rl + "</Relationships>");
+    z.file("xl/styles.xml", H + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9EFFE"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+    return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression: "DEFLATE" });
+  }
+  function backupSheets() {
+    var c = cfg(), rr = [["용역명", "차수", "구분", "사유", "접수일", "계약일", "제출일", "입금일", "확인서 발송일", "금액(VAT 포함)", "메모"]];
+    list("r").sort(function (a, b) { return (rBase(a) || "").localeCompare(rBase(b) || ""); }).forEach(function (r) { var p = get("p", r.pid) || {}, a = amounts(reFee(r, c), c);
+      rr.push([p.name || "", String(rNth(r)), r.kind || "", r.reason || "", r.requestedAt || "", r.contractedAt || "", r.submittedAt || "", r.paidAt || "", r.confirmSentAt || "", a.total == null ? "" : a.total, r.memo || ""]); });
+    var cl = list("c"), keys = []; cl.forEach(function (x) { Object.keys(x).forEach(function (k) { if (keys.indexOf(k) < 0 && typeof x[k] !== "object") keys.push(k); }); });
+    var cr = [keys].concat(cl.map(function (x) { return keys.map(function (k) { return x[k] == null ? "" : x[k]; }); }));
+    return [{ name: "계약관리대장", rows: ledgerRows2() }, { name: "재검토", rows: rr }, { name: "거래처", rows: cr }];
+  }
+  function ledgerCsv() { return "\ufeff" + ledgerRows2().map(function (r) { return r.map(cell).join(","); }).join("\r\n"); }
 
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-act]"); if (b) act(b).then(function () { if (PEND && !busy()) render(); }); });
   function fpatch(t) { var o = setPath({}, t.dataset.f, fieldVal(t)); if (t.dataset.f === "feeIncl") o.feeOverride = ""; return o; }
