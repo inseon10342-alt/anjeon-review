@@ -305,6 +305,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--acce
 .t tfoot td { border-top: 2px solid var(--line); }
 .next { border-radius: var(--r); padding: 16px 20px; box-shadow: var(--sh2); }
 .dh { gap: 10px; margin-bottom: 14px; }
+.dh .tt .dtitle { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; padding-left: 4px; overflow-wrap: anywhere; } .dtitle .ph { color: var(--mute); font-weight: 500; font-size: 15px; }
 .dh .tt input.big { font-size: 20px; font-weight: 700; letter-spacing: -.02em; border-color: transparent; background: transparent; padding-left: 4px; }
 .dh .tt input.big:hover, .dh .tt input.big:focus { background: var(--surface); border-color: var(--line); }
 .dtabs { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 5px; gap: 4px; box-shadow: var(--sh1); margin: 4px 0 16px; width: fit-content; max-width: 100%; }
@@ -1016,13 +1017,13 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   }
   function detailHTML(p) {
     var k = stat(p), c = cfg(), cl = clientOf(p.client), n = chkProgress(p), I = function (f, v, o) { return inp("p", p.id, f, v, o); };
-    var h = '<div class="dh"><button type="button" class="btn" data-act="back">← 목록</button><div class="tt">' + I("name", p.name, { cls: "big", ph: "용역명 (예: 연희동 150-1번지 신축공사)" }) + '</div>' +
+    var h = '<div class="dh"><button type="button" class="btn" data-act="back">← 목록</button><div class="tt"><h1 class="dtitle" id="dtitle">' + (String(p.name || "").trim() ? esc(p.name) : '<span class="ph">용역명을 기본 정보에서 입력하세요</span>') + '</h1></div>' +
       (S.confirmDel === "p" + p.id ? '<span class="confirm">이 용역과 재검토 ' + k.res.length + '건을 삭제할까요?<button type="button" class="btn bad" data-act="delp-yes" data-id="' + p.id + '">삭제</button><button type="button" class="btn" data-act="del-no">취소</button></span>' : '<button type="button" class="btn bad" data-act="delp" data-id="' + p.id + '">삭제</button>') + "</div>";
     h += '<div class="stack"><div class="next ' + (k.overdue ? "bad" : k.nk === "ok" ? "ok" : "") + '"><span class="note">다음 할 일</span><b>' + esc(k.next) + '</b><span class="chips">' + chipsHTML(k.chips) + "</span></div>";
 
     var h0 = h, colL = "", colR = ""; h = "";
     h += '<section class="card o1"><h2>기본 정보</h2><div class="ff">' +
-      fld("거래처명", I("client", p.client, { list: "cl-list", ph: "시공사·구청" })) + fld("의뢰처 구분", selc("p", p.id, "requestFrom", p.requestFrom, ["시공사", "구청", "기타"])) +
+      fld("용역명", I("name", p.name, { ph: "예: 연희동 150-1번지 신축공사" }), "wide") + fld("거래처명", I("client", p.client, { list: "cl-list", ph: "시공사·구청" })) + fld("의뢰처 구분", selc("p", p.id, "requestFrom", p.requestFrom, ["시공사", "구청", "기타"])) +
       fld("접수 방법", selc("p", p.id, "requestVia", p.requestVia, ["전화", "이메일", "공문", "기타"])) + fld("담당자 (견적서 수신)", I("contact", p.contact, { ph: cl && cl.contact ? cl.contact : "예: 이현우 과장" })) +
       fld("대지위치 (확인서·의견서에 표시)", I("site", p.site), "wide") + fld("착공예정 (예: 2026.04.)", I("startPlan", p.startPlan)) + fld("준공예정 (예: 2026.11.)", I("endPlan", p.endPlan)) + fld("비고", I("memo", p.memo), "wide") + "</div>" +
       '<datalist id="cl-list">' + list("c").map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + "</datalist>" +
@@ -1382,7 +1383,8 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var id = t.dataset.id; edit(t.dataset.c, id, setPath({}, t.dataset.f, fieldVal(t)), 600);
   });
   document.addEventListener("input", function (e) {
-    var t = e.target; if (!t.dataset || t.dataset.c !== "p" || (t.dataset.f !== "totalCost" && t.dataset.f !== "feeOverride")) return;
+    var t = e.target; if (t.dataset && t.dataset.c === "p" && t.dataset.f === "name") { var dt = document.getElementById("dtitle"); if (dt) { if (t.value.trim()) dt.textContent = t.value; else dt.innerHTML = '<span class="ph">용역명을 기본 정보에서 입력하세요</span>'; } return; }
+    if (!t.dataset || t.dataset.c !== "p" || (t.dataset.f !== "totalCost" && t.dataset.f !== "feeOverride")) return;
     edit("p", t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 700);
     var p = get("p", t.dataset.id), card = t.closest(".card"); if (!p || !card) return;
     var c = cfg(), a = amounts(feeOf(p, c), c), bs = card.querySelectorAll(".amt b"), bas = card.querySelector(".basis");
@@ -1395,7 +1397,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; S.page = 1; return render(); }
     if (!t.dataset.c) return;
+    var fin = t.dataset.c === "p" && t.dataset.f === "confirmSentAt" && !!t.value && !((get("p", t.dataset.id) || {}).confirmSentAt);
     edit(t.dataset.c, t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 0);
+    if (fin) { var fid = t.dataset.id; S.openP = S.openP.filter(function (x) { return x !== fid; }); if (S.view === "detail" && S.sel === fid) { S.view = S.back || "board"; S.sel = null; } render(); return toast("완료 처리되어 탭을 닫았습니다."); }
     if (t.dataset.t === "date" || t.dataset.t === "sel") render(); else { PEND = true; settle(); }
   });
   document.addEventListener("compositionstart", function () { COMP = true; });
