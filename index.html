@@ -238,10 +238,16 @@ textarea { min-height: 70px; resize: vertical; }
 }
 .dcols { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .dcol { display: contents; }
+.dcols[data-t="a"] .o3, .dcols[data-t="a"] .o4, .dcols[data-t="a"] .o5, .dcols[data-t="a"] .o6,
+.dcols[data-t="b"] .o1, .dcols[data-t="b"] .o2, .dcols[data-t="b"] .o5, .dcols[data-t="b"] .o6,
+.dcols[data-t="c"] .o1, .dcols[data-t="c"] .o2, .dcols[data-t="c"] .o3, .dcols[data-t="c"] .o4, .dcols[data-t="c"] .o6,
+.dcols[data-t="d"] .o1, .dcols[data-t="d"] .o2, .dcols[data-t="d"] .o3, .dcols[data-t="d"] .o4, .dcols[data-t="d"] .o5 { display: none; }
+.dtabs { margin-top: 4px; }
 .dcols .o1 { order: 1; } .dcols .o2 { order: 2; } .dcols .o3 { order: 3; } .dcols .o4 { order: 4; } .dcols .o5 { order: 5; } .dcols .o6 { order: 6; }
 @media (min-width: 1100px) {
   .dcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   .dcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .dcols[data-t="c"], .dcols[data-t="d"] { grid-template-columns: minmax(0, 1fr); }
   .dcols .o6 { order: 4; } .dcols .o5 { order: 6; }   /* 오른쪽 칸: 검토비용 · 서류 · 재검토 · 검토의견서 */
 }
 @media (min-width: 1100px) {
@@ -352,7 +358,7 @@ textarea { min-height: 70px; resize: vertical; }
 
   /* ============ 상태·저장 ============ */
   var S = { db: null, loading: true, slow: false, noStore: false, err: "", toast: "", docs: { p: new Map(), r: new Map(), c: new Map(), g: new Map() }, ready: {},
-    view: "board", back: "board", sel: null, selR: null, selC: null, q: "", yr: "all", pay: "all", showDone: false, confirmDel: null, openChk: false, pdf: null, gen: "", copy: null };
+    view: "board", back: "board", sel: null, selR: null, selC: null, q: "", yr: "all", pay: "all", showDone: false, confirmDel: null, openChk: false, dtab: "a", pdf: null, gen: "", copy: null };
   var OV = {}, DIRTY = {}, TIMERS = {}, QUEUES = new Map(), CREATED = new Set(), PEND = false, COMP = false;
 
   function get(col, id) {
@@ -719,7 +725,7 @@ textarea { min-height: 70px; resize: vertical; }
 
     h += '<section class="card o4"><h2>서류 (PDF 자동 생성)</h2><div class="docs">' + '<button type="button" class="btn" data-act="quote-pdf"' + (S.gen ? " disabled" : "") + '>견적서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="qgm"' + (S.gen ? " disabled" : "") + '>견적서 송부 공문</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="ct"' + (S.gen ? " disabled" : "") + '>계약서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="cgm"' + (S.gen ? " disabled" : "") + '>계약서 송부 공문</button>' + '<button type="button" class="btn" data-act="confirm-pdf"' + (S.gen ? " disabled" : "") + '>검토확인서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="fgm"' + (S.gen ? " disabled" : "") + '>확인서 송부 공문</button>' +
       '</div><div class="bar" style="margin:8px 0 0"><span class="note">공문 문안만 복사:</span><button type="button" class="lnk" data-act="copy-doc" data-d="quote">견적서</button><button type="button" class="lnk" data-act="copy-doc" data-d="contract">계약서</button><button type="button" class="lnk" data-act="copy-doc" data-d="confirm">확인서</button></div>' +
-      '<p class="note" id="docnote" style="margin-top:8px">' + (S.gen ? esc(S.gen) : "거래처·금액이 비어 있으면 빈칸으로 나옵니다. 계약서 조항은 설정에서 특약을 추가할 수 있습니다. 직인은 PDF 출력 후 날인하세요.") + "</p></section>";
+      '<p class="note" id="docnote" style="margin-top:8px">' + (S.gen ? esc(S.gen) : "거래처·금액이 비어 있으면 빈칸으로 나옵니다. 계약서 조항은 설정에서 특약을 추가할 수 있습니다. 직인은 설정에서 등록하면 자동으로 찍힙니다.") + "</p></section>";
 
     colR += h; h = "";
     h += '<section class="card o5"><div class="bar" style="margin:0 0 ' + (S.openChk ? 12 : 0) + 'px"><h2>검토 의견서 (체크하지 않은 항목은 PDF에서 “해당없음”으로 나갑니다)</h2><span class="note">' + n + "/" + GRP.length + ' 검토항목 입력' + (p.verdict ? " · 판정 " + esc(p.verdict) : "") + '</span><span class="sp"></span><button type="button" class="btn sm" data-act="togchk">' + (S.openChk ? "접기" : "펼치기") + "</button></div>";
@@ -741,7 +747,9 @@ textarea { min-height: 70px; resize: vertical; }
     h += '<section class="card o6"><div class="bar" style="margin:0"><h2>재검토 (공법변경)</h2><span class="note">' + k.res.length + '회 · 재검토비용 ' + won(k.res.reduce(function (a, r) { return a + (reFee(r, c) || 0); }, 0)) + '원</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="newr" data-pid="' + p.id + '">재검토 추가</button></div>' +
       (k.res.length ? k.res.sort(function (a, b) { return (a.requestedAt || "").localeCompare(b.requestedAt || ""); }).map(rrHTMLForm).join("") : '<p class="note" style="margin-top:8px">공종별 계획서 승인 후 공법변경으로 재검토 요청이 오면 추가하세요.</p>') + "</section>";
     colL += h;
-    return h0 + '<div class="dcols"><div class="dcol">' + colL + '</div><div class="dcol">' + colR + '</div></div></div>';
+    var DT = [["a", "기본·검토비용"], ["b", "진행·서류"], ["c", "검토 의견서"], ["d", "재검토" + (k.res.length ? " (" + k.res.length + ")" : "")]];
+    if (!S.dtab) S.dtab = "a";
+    return h0 + '<nav class="tabs dtabs" aria-label="용역 상세 탭">' + DT.map(function (t) { return '<button type="button" class="tab" data-act="dtab" data-v="' + t[0] + '" aria-current="' + (S.dtab === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</nav><div class="dcols" data-t="' + S.dtab + '"><div class="dcol">' + colL + '</div><div class="dcol">' + colR + '</div></div></div>';
   }
   function clientOf(name) { if (!name) return null; var n = normName(name), f = null; S.docs.c.forEach(function (_, id) { var x = get("c", id); if (!f && normName(x.name) === n) f = x; }); return f; }
 
@@ -941,11 +949,12 @@ textarea { min-height: 70px; resize: vertical; }
   async function act(b) {
     var a = b.dataset.act, id = b.dataset.id;
     if (a === "tab") return go(b.dataset.v);
-    if (a === "open") { S.sel = id; S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
+    if (a === "dtab") { S.dtab = b.dataset.v; if (S.dtab === "c") S.openChk = true; render(); return window.scrollTo(0, 0); }
+    if (a === "open") { S.sel = id; S.dtab = "a"; S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
     if (a === "back") return go(S.back || "board");
     if (a === "newp") {
       var nid = await create("p", { name: "", client: "", site: "", kind: "총괄", totalCost: "", feeOverride: "", requestFrom: "시공사", requestVia: "전화", contact: "", memo: "", requestedAt: today(), chk: {} });
-      S.sel = nid; S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var f = $("#" + idf("p", nid, "name")); if (f) f.focus(); return;
+      S.sel = nid; S.dtab = "a"; S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var f = $("#" + idf("p", nid, "name")); if (f) f.focus(); return;
     }
     if (a === "delp") { S.confirmDel = "p" + id; return render(); }
     if (a === "del-no") { S.confirmDel = null; return render(); }
