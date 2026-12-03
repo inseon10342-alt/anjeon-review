@@ -612,6 +612,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var eok = function (x) { return (x / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "억원"; };
     return (p.costVat === "별도" ? "입력 " + eok(money(p.totalCost)) + "(VAT 별도) → VAT 포함 " + eok(t) : "총공사비(VAT 포함) " + eok(t)) + " → " + seg + " 구간";
   }
+  function rNth(r) { var a = rrOf(r.pid).sort(function (x, y) { return (x.requestedAt || "").localeCompare(y.requestedAt || "") || ((x.createdAt || 0) - (y.createdAt || 0)); }); return a.map(function (x) { return x.id; }).indexOf(r.id) + 1; }
   function rBase(r) { return r.contractedAt || r.requestedAt || ""; }
   function rrOf(pid) { return list("r").filter(function (r) { return r.pid === pid; }); }
   function stat(p) {
@@ -718,7 +719,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<section class="card"><h2>진행 단계 분포</h2><div class="donut">' + donutSVG(sgv) + '<div class="legend">' + sgv.map(function (x) { return '<div><i style="background:' + x.c + '"></i>' + x.l + '<b>' + x.v + '건</b></div>'; }).join("") + '</div></div></section></div>';
     var cols = [["quote", "견적·계약"], ["review", "검토 중"], ["pay", "입금·발송"], ["done", "완료"]];
     h += '<div class="cols">' + cols.map(function (cl) {
-      var arr = ps.filter(function (x) { return x.k.stage === cl[0]; });
+      var arr = ps.filter(function (x) { return x.k.stage === cl[0] && !(cl[0] === "done" && x.k.res.some(function (r) { return !r.submittedAt; })); });
       if (cl[0] === "review") arr.sort(function (a, b) { return a.k.due.localeCompare(b.k.due); });
       else if (cl[0] === "pay") arr.sort(function (a, b) { return (b.k.sendable ? 1 : 0) - (a.k.sendable ? 1 : 0); });
       else if (cl[0] === "done") arr.sort(function (a, b) { return (b.p.confirmSentAt || "").localeCompare(a.p.confirmSentAt || ""); });
@@ -729,9 +730,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     }).join("") + "</div>";
     h += "\u0002";
     if (rOpen.length) {
-      h += '<div class="card"><h2>재검토 진행 중 <small style="font-weight:500;color:var(--mute)">' + rOpen.length + '건 · 행을 누르면 해당 재검토로 이동합니다</small></h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>사유</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
+      h += '<div class="card"><h2>재검토 진행 중 <small style="font-weight:500;color:var(--mute)">' + rOpen.length + '건 · 행을 누르면 해당 재검토로 이동합니다</small></h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>차수</th><th>사유</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
         rOpen.map(function (r) { var p = get("p", r.pid), due = rBase(r) ? dueOf(rBase(r)) : "", dd = due ? dday(due) : null;
-          return '<tr class="go" data-act="openr" data-id="' + r.id + '"><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + (dd ? '<span class="chip ' + dd.k + '">' + dd.t + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
+          return '<tr class="go" data-act="openr" data-id="' + r.id + '"><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="c">' + rNth(r) + '차</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + (dd ? '<span class="chip ' + dd.k + '">' + dd.t + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
     } else h += '<div class="card empty"><h2>진행 중인 재검토가 없습니다</h2><p>공법변경 등으로 재검토 요청이 오면 재검토 메뉴나 용역 상세의 재검토 탭에서 추가하세요.</p></div>';
     var bp = h.split("\u0001"), bb = bp[1].split("\u0002"), nP = ps.filter(function (x) { return x.k.stage !== "done"; }).length;
     var btab = S.btab === "r" ? "r" : "p";
@@ -808,10 +809,10 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   function hxEsc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function hxRun(t, cp) { return '<hp:run charPrIDRef="' + cp + '"><hp:t>' + hxEsc(t) + "</hp:t></hp:run>"; }
   function hxP(runs, pp) { if (typeof runs === "string") runs = [[runs, 7]]; return '<hp:p id="' + (hxId++) + '" paraPrIDRef="' + pp + '" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">' + (runs.length ? runs.map(function (r) { return hxRun(r[0], r[1]); }).join("") : hxRun("", 7)) + "</hp:p>"; }
-  function hxTbl(widths, rows) {
+  function hxTbl(widths, rows, fl) {
     var H = rows.reduce(function (a, r) { return a + r.h; }, 0), y = 0;
     var x = '<hp:p id="' + (hxId++) + '" paraPrIDRef="20" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="7"><hp:tbl id="' + (hxId++) + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="' + rows.length + '" colCnt="' + widths.length + '" cellSpacing="0" borderFillIDRef="3" noAdjust="0">' +
-      '<hp:sz width="' + HX.W + '" widthRelTo="ABSOLUTE" height="' + H + '" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="510" right="510" top="141" bottom="141"/>';
+      '<hp:sz width="' + HX.W + '" widthRelTo="ABSOLUTE" height="' + H + '" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="' + (fl ? 0 : 1) + '" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="510" right="510" top="141" bottom="141"/>';
     rows.forEach(function (r, ri) {
       x += "<hp:tr>";
       r.c.forEach(function (c, ci) {
@@ -830,7 +831,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (!window.JSZip) return toast("한글 파일 생성 모듈을 불러오지 못했습니다. 네트워크를 확인하세요.");
     var c = cfg(), cp = c.company, d = pd(x.reqAt || today()), due = pd(x.dueAt), dk = function (z) { return z ? z.getFullYear() + ". " + pad(z.getMonth() + 1) + ". " + pad(z.getDate()) + "." : ""; };
     var nth = Object.keys(p.sup).filter(function (k) { return !p.sup[k].del && (p.sup[k].reqAt || "") <= (x.reqAt || ""); }).length, ct = p.contact || (clientOf(p.client) || {}).contact || "";
-    var rows = [], n = 0, W = [3000, 8000, 22000, 15190];
+    var rows = [], n = 0, W = [3200, 11500, 19000, 14490];
     rows.push({ h: 1500, head: true, c: [["번호"], ["구분"], ["보완 요청 내용"], ["시공사 보완 내용"]].map(function (t) { return { bf: 4, p: [[t[0], 13, 25]] }; }) });
     [["총괄", "총괄"], ["공종별", "공종별"], ["기타", "기타서류"]].forEach(function (sc) {
       var arr = its.filter(function (o) { return o.sec === sc[0]; }), gs = supGroups(sc[0]);
@@ -848,7 +849,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     B.push(hxP("가. 공 사 명 : " + p.name, 23)); if (p.site) B.push(hxP("나. 현장소재지 : " + p.site, 23));
     B.push(hxP((p.site ? "다" : "나") + ". 제출기한 : " + (due ? dk(due) + " 까지" : "별도 협의"), 23));
     B.push(hxP("3. 보완 요청 사항 (총 " + n + "건)", 22));
-    B.push(hxTbl(W, rows)); B.push(hxP("", 20));
+    B.push(hxTbl(W, rows, true)); B.push(hxP("", 20));
     B.push(hxP("4. 회신 내용(보완서 해당 쪽 수정본 및 첨부서류 포함)이 접수되면 검토를 이어서 진행하겠습니다.", 22));
     B.push(hxP("5. 기타 문의사항은 " + cp.staff + "(TEL " + cp.tel + (cp.email ? ", " + cp.email : "") + ")에게 연락하여 주시기 바랍니다.", 22));
     B.push(hxP("붙임  보완 요청 사항 목록 1부.  끝.", 22)); B.push(hxP("", 20));
@@ -904,7 +905,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   function rrHTMLForm(r) {
     var c = cfg(), a = amounts(reFee(r, c), c), due = rBase(r) ? dueOf(rBase(r)) : "", un = a.total == null ? null : r.paidAt ? 0 : a.total;
     var p = get("p", r.pid);
-    return '<div class="rr"><div class="ff">' +
+    return '<div class="rr"><div class="bar" style="margin:0 0 8px"><b>' + rNth(r) + '차 재검토</b></div><div class="ff">' +
       fld("원 용역", '<input type="text" value="' + esc(p ? p.name : "(삭제된 용역)") + '" disabled>', "wide") +
       fld("재검토 사유 (공법변경 내용)", inp("r", r.id, "reason", r.reason), "wide") +
       fld("재검토 구분", selc("r", r.id, "kind", r.kind, ["일반", "취약"])) +
@@ -926,9 +927,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var h = '<div class="bar"><select id="s-newr" style="max-width:360px"><option value="">원 용역 선택…</option>' + ps.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name || "용역명 없음") + "</option>"; }).join("") +
       '</select><button type="button" class="btn pri" data-act="newr-tab">재검토 추가</button><span class="sp"></span><span class="note">' + rs.length + "건 · 재검토비용(공급가액) " + won(tot) + "원 · 미수금 " + won(unp) + "원</span></div>";
     if (!rs.length) return h + '<div class="card empty"><h2>재검토 건이 없습니다</h2><p>공법변경 등으로 재검토 요청이 오면 원 용역을 골라 추가하세요. 원 용역의 재검토 횟수와 누계 비용에 자동으로 반영됩니다.</p></div>';
-    h += '<div class="tw"><table class="t"><thead><tr><th>No</th><th>원 용역명</th><th>재검토 사유</th><th>구분</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>제출일</th><th>재검토비용<br>(공급가액)</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>비고</th></tr></thead><tbody>' +
+    h += '<div class="tw"><table class="t"><thead><tr><th>No</th><th>원 용역명</th><th>차수</th><th>재검토 사유</th><th>구분</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>제출일</th><th>재검토비용<br>(공급가액)</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>비고</th></tr></thead><tbody>' +
       rs.map(function (r, i) { var a = amounts(reFee(r, c), c), p = get("p", r.pid), due = rBase(r) ? dueOf(rBase(r)) : "";
-        return '<tr class="go" data-act="selr" data-id="' + r.id + '"' + (S.selR === r.id ? ' style="background:var(--accent-bg)"' : "") + '><td class="c">' + (rs.length - i) + '</td><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + esc(r.kind) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + sd(r.submittedAt) +
+        return '<tr class="go" data-act="selr" data-id="' + r.id + '"' + (S.selR === r.id ? ' style="background:var(--accent-bg)"' : "") + '><td class="c">' + (rs.length - i) + '</td><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="c">' + rNth(r) + '차</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + esc(r.kind) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + sd(r.submittedAt) +
           '</td><td class="r">' + won(a.fee) + '</td><td class="r">' + won(a.total) + '</td><td class="c">' + sd(r.invoiceAt) + '</td><td class="c">' + sd(r.paidAt) + '</td><td class="c">' + (a.fee == null ? "" : r.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="r">' + won(a.total == null ? null : r.paidAt ? 0 : a.total) + '</td><td class="w">' + esc(r.memo) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     var sel = S.selR && get("r", S.selR); if (sel) h += '<div style="margin-top:12px">' + rrHTMLForm(sel) + "</div>";
     return h;
@@ -1001,9 +1002,15 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     catch (e) { toast(e && e.message ? e.message : "직인을 등록하지 못했습니다."); }
   }
   function importCard() {
-    if (!window.GW || !window.GW.bulkSet) return "";
-    return '<section class="card"><h2>자료 가져오기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">보관해 둔 자료 파일(용역·재검토·거래처)을 한꺼번에 넣습니다. 이미 있는 항목(같은 번호)은 건드리지 않고 없는 것만 추가합니다.</p><button type="button" class="btn" data-act="imp">JSON 파일 선택</button><input type="file" id="imp-f" accept=".json,application/json" hidden></section>';
+    var bk = '<section class="card"><h2>백업 내려받기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">용역·재검토·거래처·설정을 한 파일로 저장합니다. 자동 백업과 별개로 가끔 받아 두세요. 아래 「자료 가져오기」로 다시 넣을 수 있습니다.</p><button type="button" class="btn pri" data-act="bkp-json">백업 파일 내려받기</button></section>';
+    if (!window.GW || !window.GW.bulkSet) return bk;
+    return bk + '<section class="card"><h2>자료 가져오기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">보관해 둔 자료 파일(용역·재검토·거래처)을 한꺼번에 넣습니다. 이미 있는 항목(같은 번호)은 건드리지 않고 없는 것만 추가합니다.</p><button type="button" class="btn" data-act="imp">JSON 파일 선택</button><input type="file" id="imp-f" accept=".json,application/json" hidden></section>';
   }
+  function isBlankP(p) {
+    if (!p) return false; var e = function (k) { return !String(p[k] == null ? "" : p[k]).trim(); };
+    return ["name", "client", "site", "contact", "memo", "totalCost", "feeOverride", "contractedAt", "fileReceivedAt", "quoteSentAt", "contractSentAt", "reviewDoneAt", "invoiceAt", "paidAt", "confirmSentAt", "verdict"].every(e) && !Object.keys(p.chk || {}).length && !Object.keys(p.sup || {}).length && !rrOf(p.id).length;
+  }
+  function dropBlank(id) { var p = id && get("p", id); if (isBlankP(p)) { remove("p", id); S.openP = S.openP.filter(function (x) { return x !== id; }); } }
   async function importFile(file) {
     try {
       var d = JSON.parse(await file.text()), map = { projects: "p", rereviews: "r", clients: "c" }, items = [], skip = 0;
@@ -1065,7 +1072,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       (k.res.length ? k.res.sort(function (a, b) { return (b.requestedAt || "").localeCompare(a.requestedAt || "") || ((b.createdAt || 0) - (a.createdAt || 0)); }).map(rrHTMLForm).join("") : '<p class="note" style="margin-top:8px">공종별 계획서 승인 후 공법변경으로 재검토 요청이 오면 추가하세요.</p>') + "</section>";
     var SUP = Object.keys(p.sup || {}).map(function (id) { var x = p.sup[id]; x.id = id; return x; }).filter(function (x) { return !x.del; }).sort(function (a, b) { return (a.reqAt || "").localeCompare(b.reqAt || ""); }), supOpen = SUP.filter(function (x) { return !x.doneAt; }).length;
     h += '<section class="card o7"><div class="bar" style="margin:0"><h2>보완 요청</h2><span class="note">' + SUP.length + '회 · 미완료 ' + supOpen + '건</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="sup-add">보완 요청 추가</button></div>' +
-      (SUP.length ? SUP.map(function (x, i) {
+      (SUP.length ? SUP.slice().reverse().map(function (x) { var i = SUP.indexOf(x);
         var f = function (k, v, o2) { return inp("p", p.id, "sup." + x.id + "." + k, v, o2); }, ov = !x.doneAt && x.dueAt && x.dueAt < today();
         return '<div class="rr"><div class="bar" style="margin:0 0 8px"><b>' + (i + 1) + '차 보완</b><span class="chip ' + (x.doneAt ? "ok" : ov ? "bad" : "warn") + '">' + (x.doneAt ? "보완 완료" : ov ? "기한 초과" : "보완 대기") + '</span><span class="sp"></span>' +
           (S.confirmDel === "s" + x.id ? '<span class="confirm">삭제할까요?<button type="button" class="btn bad sm" data-act="sup-del-yes" data-id="' + x.id + '">삭제</button><button type="button" class="btn sm" data-act="del-no">취소</button></span>' : '<button type="button" class="btn sm bad" data-act="sup-del" data-id="' + x.id + '">삭제</button>') + '</div><div class="ff">' +
@@ -1296,12 +1303,14 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (a === "btab") { S.btab = b.dataset.v; return render(); }
     if (a === "pg") { S.page = +b.dataset.p || 1; render(); return window.scrollTo(0, 0); }
     if (a === "otab") { S.sel = id; S.view = "detail"; S.dtab = S.dtab || "a"; render(); return window.scrollTo(0, 0); }
-    if (a === "oclose") { S.openP = S.openP.filter(function (x) { return x !== id; }); if (S.view === "detail" && S.sel === id) { S.view = S.back || "board"; S.sel = null; } return render(); }
+    if (a === "oclose") { dropBlank(id); S.openP = S.openP.filter(function (x) { return x !== id; }); if (S.view === "detail" && S.sel === id) { S.view = S.back || "board"; S.sel = null; } return render(); }
     if (a === "ohome") { S.sel = null; return go(S.back || "board"); }
     if (a === "dtab") { S.dtab = b.dataset.v; if (S.dtab === "c") S.openChk = true; render(); return window.scrollTo(0, 0); }
-    if (a === "open") { S.sel = id; S.dtab = "a"; if (S.openP.indexOf(id) < 0) S.openP.push(id); if (S.openP.length > 8) S.openP.shift(); S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
-    if (a === "back") return go(S.back || "board");
+    if (a === "open") { if (S.view === "detail" && S.sel && S.sel !== id) dropBlank(S.sel); S.sel = id; S.dtab = "a"; if (S.openP.indexOf(id) < 0) S.openP.push(id); if (S.openP.length > 8) S.openP.shift(); S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
+    if (a === "back") { dropBlank(S.sel); return go(S.back || "board"); }
     if (a === "newp") {
+      var ex = list("p").filter(isBlankP)[0];
+      if (ex) { S.sel = ex.id; S.dtab = "a"; if (S.openP.indexOf(ex.id) < 0) S.openP.push(ex.id); S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var ef = $("#" + idf("p", ex.id, "name")); if (ef) ef.focus(); return toast("이미 만들어 둔 빈 용역을 열었습니다."); }
       var nid = await create("p", { name: "", client: "", site: "", kind: "총괄", totalCost: "", feeOverride: "", requestFrom: "시공사", requestVia: "전화", contact: "", memo: "", requestedAt: today(), chk: {} });
       S.sel = nid; S.dtab = "a"; if (S.openP.indexOf(nid) < 0) S.openP.push(nid); S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var f = $("#" + idf("p", nid, "name")); if (f) f.focus(); return;
     }
@@ -1347,6 +1356,15 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (a === "dlg-close") { S.pdf = null; S.copy = null; return dlgRender(); }
     if (a === "seal-pick") { var sf = document.getElementById("seal-f"); if (sf) sf.click(); return; }
     if (a === "seal-del") { edit("g", "seal", { img: "", updatedAt: Date.now() }, 0); flushAll(); render(); return toast("직인을 삭제했습니다."); }
+    if (a === "bkp-json") {
+      flushAll(); var out = { app: "안전관리계획서 검토관리", exportedAt: new Date().toISOString(), projects: {}, rereviews: {}, clients: {}, config: {} };
+      [["p", "projects"], ["r", "rereviews"], ["c", "clients"], ["g", "config"]].forEach(function (m) { S.docs[m[0]].forEach(function (_, id) { out[m[1]][id] = get(m[0], id); }); });
+      var bf = "안전관리계획서검토_백업_" + today() + ".json", bb = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }), bd = null;
+      try { bd = await (window.GW ? window.GW.downloads() : window.claude.use("downloads")); } catch (e) {}
+      if (!bd) return toast("이 화면에서는 파일 저장을 쓸 수 없습니다.");
+      try { await bd.save({ filename: bf, data: bb }); toast("백업 파일을 저장했습니다. (용역 " + Object.keys(out.projects).length + "건)"); } catch (e) { if (!e || e.code !== "declined") toast("파일을 저장하지 못했습니다."); }
+      return;
+    }
     if (a === "imp") { var inp = document.getElementById("imp-f"); if (inp) inp.click(); return; }
     if (a === "pdf-drive") {
       if (!S.pdf || !window.GW || S.pdf.busy) return;
