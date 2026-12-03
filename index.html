@@ -364,7 +364,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .sq-mt { border-bottom: 1px solid #000; padding-bottom: 8px; margin-bottom: 14px; font-size: 14px; } .sq-mt > div { margin: 3px 0; } .sq-mt span { display: inline-block; width: 78px; font-weight: 700; } .sq-mt b { font-size: 15.5px; }
 .sq-b { font-size: 13.5px; line-height: 1.8; } .sq-b p { margin: 0 0 6px; text-align: justify; } .sq-b p.in { padding-left: 26px; margin-bottom: 1px; } .sq-b p.en { margin-top: 12px; } .sq-th + .sq-r, .sq-r + .sq-b, .sq-r + .sq-r { } .sq-r ~ .sq-b { margin-top: 10px; }
 .sq-th, .sq-r { display: flex; border: 1px solid #000; border-top: 0; } .sq-th { border-top: 1.5px solid #000; background: #F2F2F2; font-weight: 700; font-size: 12.5px; } .sq-th > div { padding: 6px 6px; text-align: center; } .sq-r > div { padding: 7px 8px; }
-.sq-th .a, .sq-r .a { width: 38px; flex: none; text-align: center; border-right: 1px solid #000; } .sq-th .b, .sq-r .b { width: 140px; flex: none; border-right: 1px solid #000; } .sq-th .c, .sq-r .c { flex: 1; min-width: 0; overflow-wrap: anywhere; border-right: 1px solid #000; } .sq-th .d, .sq-r .d { width: 44px; flex: none; text-align: center; }
+.sq-th .a, .sq-r .a { width: 46px; padding-left: 0; padding-right: 0; white-space: nowrap; flex: none; text-align: center; border-right: 1px solid #000; } .sq-th .b, .sq-r .b { width: 104px; flex: none; border-right: 1px solid #000; } .sq-th .c, .sq-r .c { flex: 1; min-width: 0; overflow-wrap: anywhere; border-right: 1px solid #000; } .sq-th .d, .sq-r .d { width: 190px; flex: none; } .sq-r { min-height: 64px; }
 .sq-r .b i { font-style: normal; font-size: 12px; font-weight: 700; } .sq-r .b span { display: block; margin-top: 1px; font-size: 12px; } .sq-r .d { font-size: 14px; }
 .sq-box { margin-top: 14px; border: 1px solid #000; padding: 8px 12px; font-size: 12px; } .sq-box ul { margin: 4px 0 0; padding-left: 16px; } .sq-box li { margin: 1px 0; }
 .sq-sg { margin-top: 26px; text-align: center; } .sq-sg .sdt { font-size: 14px; margin-bottom: 10px; } .sq-sg .co { font-size: 19px; font-weight: 700; letter-spacing: .04em; } .sq-sg .rp { margin-top: 6px; font-size: 15px; }
@@ -804,16 +804,16 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     secs.forEach(function (sc) {
       var arr = its.filter(function (o) { return o.sec === sc[0]; }), gs = supGroups(sc[0]);
       arr.sort(function (u, v) { var iu = gs.indexOf(u.g), iv = gs.indexOf(v.g); return (iu < 0 ? 99 : iu) - (iv < 0 ? 99 : iv); });
-      arr.forEach(function (o) { n++; rows.push('<div class="sq-r"><div class="a">' + n + '</div><div class="b"><i>' + sc[1] + "</i>" + (o.g ? "<span>" + esc(o.g) + "</span>" : "") + '</div><div class="c">' + esc(o.t) + '</div><div class="d">□</div></div>'); });
+      arr.forEach(function (o) { n++; rows.push('<div class="sq-r"><div class="a">' + n + '</div><div class="b"><i>' + sc[1] + "</i>" + (o.g ? "<span>" + esc(o.g) + "</span>" : "") + '</div><div class="c">' + esc(o.t) + '</div><div class="d"></div></div>'); });
     });
     var rcv = esc(p.client || "") + (ct ? " " + esc(String(ct).replace(/님$/, "")) + "님" : "");
     var head = '<div class="sq-co">' + esc(cp.cname) + '</div><div class="sq-ad">' + esc(cp.address) + " / TEL " + esc(cp.tel) + " / FAX " + esc(cp.fax) + (cp.email ? " / " + esc(cp.email) : "") + '</div>' +
       '<div class="sq-mt"><div><span>문서번호</span>' + docNo(x.reqAt) + '-S' + nth + '</div><div><span>시행일자</span>' + dk(d) + '</div><div><span>수&nbsp;&nbsp;&nbsp;&nbsp;신</span>' + rcv + '</div><div><span>제&nbsp;&nbsp;&nbsp;&nbsp;목</span><b>' + esc(p.name) + ' 안전관리계획서 보완 요청(' + nth + '차)</b></div></div>' +
-      '<div class="sq-b"><p>1. 귀 사의 무궁한 발전을 기원합니다.</p><p>2. 귀 사에서 제출하신 「' + esc(p.name) + '」 안전관리계획서를 「건설기술진흥법 시행령」 제98조에 따라 검토한 결과, 아래와 같이 보완이 필요한 사항이 있어 요청하오니 제출기한까지 보완하여 제출하여 주시기 바랍니다.</p>' +
+      '<div class="sq-b"><p>1. 귀 사의 무궁한 발전을 기원합니다.</p><p>2. 귀 사에서 제출하신 「' + esc(p.name) + '」 안전관리계획서를 「건설기술진흥법 시행령」 제98조에 따라 검토한 결과, 아래와 같이 보완이 필요한 사항이 있어 요청하오니 제출기한까지 아래 표의 「시공사 보완 내용」란에 보완 내용을 기재하고 관련 서류를 첨부하여 회신하여 주시기 바랍니다.</p>' +
       '<p class="in">가. 공 사 명 : ' + esc(p.name) + '</p>' + (p.site ? '<p class="in">나. 현장소재지 : ' + esc(p.site) + '</p>' : "") + '<p class="in">' + (p.site ? "다" : "나") + '. 제출기한 : <b>' + (due ? dk(due) + " 까지" : "별도 협의") + '</b></p>' +
       '<p>3. 보완 요청 사항 (총 ' + n + '건)</p></div>';
-    var th = '<div class="sq-th"><div class="a">번호</div><div class="b">구분</div><div class="c">보완 요청 내용</div><div class="d">제출</div></div>';
-    var tail = '<div class="sq-b"><p>4. 보완 자료는 보완서(해당 쪽 수정본) 및 첨부서류로 제출하여 주시기 바라며, 접수 후 검토를 이어서 진행하겠습니다.</p><p>5. 기타 문의사항은 ' + esc(cp.staff) + '(TEL ' + esc(cp.tel) + (cp.email ? ", " + esc(cp.email) : "") + ')에게 연락하여 주시기 바랍니다.</p><p class="en">붙임&nbsp;&nbsp;보완 요청 사항 목록 1부.&nbsp;&nbsp;끝.</p></div>' +
+    var th = '<div class="sq-th"><div class="a">번호</div><div class="b">구분</div><div class="c">보완 요청 내용</div><div class="d">시공사 보완 내용</div></div>';
+    var tail = '<div class="sq-b"><p>4. 회신 내용(보완서 해당 쪽 수정본 및 첨부서류 포함)이 접수되면 검토를 이어서 진행하겠습니다.</p><p>5. 기타 문의사항은 ' + esc(cp.staff) + '(TEL ' + esc(cp.tel) + (cp.email ? ", " + esc(cp.email) : "") + ')에게 연락하여 주시기 바랍니다.</p><p class="en">붙임&nbsp;&nbsp;보완 요청 사항 목록 1부.&nbsp;&nbsp;끝.</p></div>' +
       '<div class="sq-sg"><div class="co">' + esc(cp.cname) + '</div><div class="rp">' + esc(cp.repTitle) + "&nbsp;&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "")) + '&nbsp;&nbsp;' + sealMark(60) + "</div></div>";
     await runPdf(async function () {
       var host = $("#paperHost"), AVAIL = 900;
