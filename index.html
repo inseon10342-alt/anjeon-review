@@ -247,7 +247,7 @@ textarea { min-height: 70px; resize: vertical; }
 @media (min-width: 1100px) {
   .stack.set { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; grid-template-rows: auto auto 1fr; }
   .stack.set > section:nth-child(1) { grid-column: 1; grid-row: 1; } .stack.set > section:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .stack.set > section:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; } .stack.set > section:nth-child(n+4) { grid-column: 1 / -1; grid-row: 4; }
+  .stack.set > section:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; } .stack.set > section:nth-child(n+4) { grid-column: 1 / -1; } .stack.set > section:nth-child(4) { grid-row: 4; } .stack.set > section:nth-child(5) { grid-row: 5; }
 }
 /* 큰 PC 화면: 글자·여백을 함께 키우고 폭을 넓게 사용 */
 @media (min-width: 1500px) { .wrap { zoom: 1.15; max-width: 1500px; } }
@@ -617,11 +617,27 @@ textarea { min-height: 70px; resize: vertical; }
       '<section class="card"><h2>견적서·공문 회사 정보</h2><div class="ff">' + fld("회사명", I("company.name", c.company.name), "wide") + fld("업종 소개 (견적서 머리말)", I("company.tagline", c.company.tagline), "wide") + fld("주소", I("company.address", c.company.address), "wide") +
       fld("전화", I("company.tel", c.company.tel)) + fld("팩스", I("company.fax", c.company.fax)) + fld("대표 직함", I("company.repTitle", c.company.repTitle)) + fld("대표 (직함 포함)", I("company.rep", c.company.rep)) + fld("담당자 (직함 포함)", I("company.staff", c.company.staff)) + fld("확인자 성명 (확인서, 예: 홍길동(특급))", I("company.checker", c.company.checker)) + fld("확인자 생년월일 (확인서, 예: 1970.01.01)", I("company.checkerBirth", c.company.checkerBirth)) +
       fld("공문 주소줄 (회사명 아래, 담당자는 자동으로 뒤에 붙음)", I("company.gline", c.company.gline), "wide") + fld("용역명 뒤에 붙일 말", I("suffix", c.suffix)) + fld("사업자번호", I("company.bizNo", c.company.bizNo)) + fld("이메일", I("company.email", c.company.email)) + fld("입금 계좌 (계약서 하단)", I("company.bank", c.company.bank), "wide") + "</div></section>" +
-      '<section class="card"><h2>계약서 특약 (선택)</h2><div class="ff">' + fld("계약서 7.기타사항에 추가됩니다. 한 줄에 한 항목씩 입력하세요.", '<textarea id="i-g-main-contractExtra" data-c="g" data-id="main" data-f="contractExtra" data-t="text">' + esc(c.contractExtra) + "</textarea>", "wide") + "</div></section></div>";
+      '<section class="card"><h2>계약서 특약 (선택)</h2><div class="ff">' + fld("계약서 7.기타사항에 추가됩니다. 한 줄에 한 항목씩 입력하세요.", '<textarea id="i-g-main-contractExtra" data-c="g" data-id="main" data-f="contractExtra" data-t="text">' + esc(c.contractExtra) + "</textarea>", "wide") + "</div></section>" + importCard() + "</div>";
   }
 
   /* ---- 용역 상세 ---- */
   function chkProgress(p) { var n = 0; GRP.forEach(function (x) { if ((p.chk && p.chk[x.id] || {}).r) n++; }); return n; }
+  function importCard() {
+    if (!window.GW || !window.GW.bulkSet) return "";
+    return '<section class="card"><h2>자료 가져오기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">보관해 둔 자료 파일(용역·재검토·거래처)을 한꺼번에 넣습니다. 이미 있는 항목(같은 번호)은 건드리지 않고 없는 것만 추가합니다.</p><button type="button" class="btn" data-act="imp">JSON 파일 선택</button><input type="file" id="imp-f" accept=".json,application/json" hidden></section>';
+  }
+  async function importFile(file) {
+    try {
+      var d = JSON.parse(await file.text()), map = { projects: "p", rereviews: "r", clients: "c" }, items = [], skip = 0;
+      Object.keys(map).forEach(function (col) { Object.keys(d[col] || {}).forEach(function (id) {
+        if (S.docs[map[col]].has(id)) skip++; else items.push({ col: col, id: id, data: d[col][id] });
+      }); });
+      if (!items.length) return toast(skip ? "새로 넣을 항목이 없습니다. (이미 있는 " + skip + "건)" : "가져올 자료가 없습니다.");
+      toast("가져오는 중… " + items.length + "건");
+      await window.GW.bulkSet(items);
+      toast(items.length + "건을 가져왔습니다." + (skip ? " (이미 있는 " + skip + "건은 그대로 둠)" : ""));
+    } catch (e) { toast(e && e.code === "server" ? e.message : "파일을 읽지 못했습니다. 올바른 자료 파일인지 확인하세요."); }
+  }
   function detailHTML(p) {
     var k = stat(p), c = cfg(), cl = clientOf(p.client), n = chkProgress(p), I = function (f, v, o) { return inp("p", p.id, f, v, o); };
     var h = '<div class="dh"><button type="button" class="btn" data-act="back">← 목록</button><div class="tt">' + I("name", p.name, { cls: "big", ph: "용역명 (예: 연희동 150-1번지 신축공사)" }) + '</div>' +
@@ -917,6 +933,7 @@ textarea { min-height: 70px; resize: vertical; }
       return;
     }
     if (a === "dlg-close") { S.pdf = null; S.copy = null; return dlgRender(); }
+    if (a === "imp") { var inp = document.getElementById("imp-f"); if (inp) inp.click(); return; }
     if (a === "pdf-drive") {
       if (!S.pdf || !window.GW || S.pdf.busy) return;
       var pdfObj = S.pdf, pj = get("p", S.sel) || {}; pdfObj.busy = true; dlgRender();
@@ -954,6 +971,7 @@ textarea { min-height: 70px; resize: vertical; }
   });
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t.dataset) return;
+    if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; return render(); }
     if (!t.dataset.c) return;
     edit(t.dataset.c, t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 0);

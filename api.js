@@ -103,6 +103,11 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = o.filename; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   } };
+  async function bulkSet(items) {
+    for (var i = 0; i < items.length; i += 40) await authed("write", [items.slice(i, i + 40).map(function (it) { return { op: "set", col: it.col, id: it.id, data: it.data }; })]);
+    ver = ""; await poll();
+  }
   window.GW = { db: async function () { return dbObj; }, downloads: async function () { return dl; }, user: function () { return USER; },
+    bulkSet: bulkSet,
     savePdf: async function (folder, filename, blob) { return await authed("savePdf", [folder, filename, await toB64(blob)]); } };
 })();
