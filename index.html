@@ -397,7 +397,10 @@ textarea { min-height: 70px; resize: vertical; }
     var col = key.split("/")[0], id = key.split("/")[1];
     enqueue(key, async function () {
       var ref = S.db.doc(CK[col] + "/" + id), exists = S.docs[col].has(id) || CREATED.has(key);
-      await tryWrite(function () { return exists ? ref.update(p) : ref.set(p); });
+      var base = S.docs[col].get(id) || {}, full = {};
+      for (var fk in p) full[fk] = isObj(p[fk]) && isObj(base[fk]) ? merge(JSON.parse(JSON.stringify(base[fk])), p[fk]) : p[fk];
+      var send = full;
+      await tryWrite(function () { return exists ? ref.update(send) : ref.set(send); });
       CREATED.add(key); drop(OV[key], p); if (S.err) { S.err = ""; setSync(); }
     });
   }
