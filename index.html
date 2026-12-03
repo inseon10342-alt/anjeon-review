@@ -247,8 +247,12 @@ textarea { min-height: 70px; resize: vertical; }
 @media (min-width: 1100px) {
   .stack.set { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; grid-template-rows: auto auto 1fr; }
   .stack.set > section:nth-child(1) { grid-column: 1; grid-row: 1; } .stack.set > section:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .stack.set > section:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; } .stack.set > section:nth-child(n+4) { grid-column: 1 / -1; } .stack.set > section:nth-child(4) { grid-row: 4; } .stack.set > section:nth-child(5) { grid-row: 5; }
+  .stack.set > section:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; } .stack.set > section:nth-child(4) { grid-column: 1; grid-row: 3; } .stack.set > section:nth-child(n+5) { grid-column: 1 / -1; } .stack.set > section:nth-child(5) { grid-row: 4; } .stack.set > section:nth-child(6) { grid-row: 5; }
 }
+.sealbox { min-height: 96px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; background: repeating-conic-gradient(#f3f5f8 0% 25%, #fff 0% 50%) 50% / 16px 16px; }
+.sealbox img { max-width: 120px; max-height: 120px; }
+.sealw { position: relative; display: inline-block; white-space: nowrap; }
+.seal { position: absolute; right: -10px; top: 50%; transform: translateY(-50%); }
 /* 큰 PC 화면: 글자·여백을 함께 키우고 폭을 넓게 사용 */
 @media (min-width: 1500px) { .wrap { zoom: 1.15; max-width: 1500px; } }
 @media (min-width: 1800px) { .wrap { zoom: 1.3; max-width: 1480px; } }
@@ -428,10 +432,12 @@ textarea { min-height: 70px; resize: vertical; }
     return { t: "D-" + n, k: "info" };
   }
   function money(v) { return (v === "" || v == null || isNaN(v)) ? null : Number(v); }
+  /* 총공사비는 VAT 포함 금액이 기준. 계획서에 VAT 별도로 적혀 있으면 「별도」로 입력하고, 포함 금액으로 자동 환산해 구간을 판단 */
+  function costIncl(p, c) { var t = money(p.totalCost); if (t == null) return null; c = c || cfg(); return p.costVat === "별도" ? Math.round(t * (1 + (Number(c.vat) || 0) / 100)) : t; }
   function feeOf(p, c) {
     c = c || cfg(); var o = money(p.feeOverride); if (o != null) return o;
     if (p.kind === "취약공종") return c.fee.weak;
-    if (p.kind === "총괄") { var t = money(p.totalCost); if (t == null) return null; return t < c.fee.lim1 * 1e8 ? c.fee.t1 : t < c.fee.lim2 * 1e8 ? c.fee.t2 : c.fee.t3; }
+    if (p.kind === "총괄") { var t = costIncl(p, c); if (t == null) return null; return t < c.fee.lim1 * 1e8 ? c.fee.t1 : t < c.fee.lim2 * 1e8 ? c.fee.t2 : c.fee.t3; }
     return null;
   }
   function amounts(fee, c) { if (fee == null) return { fee: null, vat: null, total: null }; var v = Math.round(fee * (Number(c.vat) || 0) / 100); return { fee: fee, vat: v, total: fee + v }; }
@@ -439,9 +445,10 @@ textarea { min-height: 70px; resize: vertical; }
   function basis(p, c) {
     if (money(p.feeOverride) != null) return "협의 금액을 직접 입력했습니다.";
     if (p.kind === "취약공종") return "취약공종 건당 " + won(c.fee.weak) + "원";
-    var t = money(p.totalCost); if (t == null) return "총공사비를 입력하면 검토비용이 자동 산정됩니다.";
+    var t = costIncl(p, c); if (t == null) return "총공사비를 입력하면 검토비용이 자동 산정됩니다.";
     var seg = t < c.fee.lim1 * 1e8 ? c.fee.lim1 + "억 미만" : t < c.fee.lim2 * 1e8 ? c.fee.lim1 + "억 이상 ~ " + c.fee.lim2 + "억 미만" : c.fee.lim2 + "억 이상";
-    return "총공사비 " + (t / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "억원 → " + seg + " 구간";
+    var eok = function (x) { return (x / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "억원"; };
+    return (p.costVat === "별도" ? "입력 " + eok(money(p.totalCost)) + "(VAT 별도) → VAT 포함 " + eok(t) : "총공사비(VAT 포함) " + eok(t)) + " → " + seg + " 구간";
   }
   function rrOf(pid) { return list("r").filter(function (r) { return r.pid === pid; }); }
   function stat(p) {
@@ -616,12 +623,46 @@ textarea { min-height: 70px; resize: vertical; }
       fld("취약공종 (건당, 원)", I("fee.weak", c.fee.weak, "money")) + fld("재검토 일반공종 (건당, 원)", I("fee.reGen", c.fee.reGen, "money")) + fld("재검토 취약공종 (건당, 원)", I("fee.reWeak", c.fee.reWeak, "money")) + fld("부가세율 (%)", I("vat", c.vat, "num")) + "</div></section>" +
       '<section class="card"><h2>견적서·공문 회사 정보</h2><div class="ff">' + fld("회사명", I("company.name", c.company.name), "wide") + fld("업종 소개 (견적서 머리말)", I("company.tagline", c.company.tagline), "wide") + fld("주소", I("company.address", c.company.address), "wide") +
       fld("전화", I("company.tel", c.company.tel)) + fld("팩스", I("company.fax", c.company.fax)) + fld("대표 직함", I("company.repTitle", c.company.repTitle)) + fld("대표 (직함 포함)", I("company.rep", c.company.rep)) + fld("담당자 (직함 포함)", I("company.staff", c.company.staff)) + fld("확인자 성명 (확인서, 예: 홍길동(특급))", I("company.checker", c.company.checker)) + fld("확인자 생년월일 (확인서, 예: 1970.01.01)", I("company.checkerBirth", c.company.checkerBirth)) +
-      fld("공문 주소줄 (회사명 아래, 담당자는 자동으로 뒤에 붙음)", I("company.gline", c.company.gline), "wide") + fld("용역명 뒤에 붙일 말", I("suffix", c.suffix)) + fld("사업자번호", I("company.bizNo", c.company.bizNo)) + fld("이메일", I("company.email", c.company.email)) + fld("입금 계좌 (계약서 하단)", I("company.bank", c.company.bank), "wide") + "</div></section>" +
+      fld("공문 주소줄 (회사명 아래, 담당자는 자동으로 뒤에 붙음)", I("company.gline", c.company.gline), "wide") + fld("용역명 뒤에 붙일 말", I("suffix", c.suffix)) + fld("사업자번호", I("company.bizNo", c.company.bizNo)) + fld("이메일", I("company.email", c.company.email)) + fld("입금 계좌 (계약서 하단)", I("company.bank", c.company.bank), "wide") + "</div></section>" + sealCard() +
       '<section class="card"><h2>계약서 특약 (선택)</h2><div class="ff">' + fld("계약서 7.기타사항에 추가됩니다. 한 줄에 한 항목씩 입력하세요.", '<textarea id="i-g-main-contractExtra" data-c="g" data-id="main" data-f="contractExtra" data-t="text">' + esc(c.contractExtra) + "</textarea>", "wide") + "</div></section>" + importCard() + "</div>";
   }
 
   /* ---- 용역 상세 ---- */
   function chkProgress(p) { var n = 0; GRP.forEach(function (x) { if ((p.chk && p.chk[x.id] || {}).r) n++; }); return n; }
+  /* ---- 직인 ---- */
+  function sealUrl() { var d = get("g", "seal"); return d && d.img ? d.img : ""; }
+  function sealMark(px, tail) {   // 문서의 (인) 자리: 직인이 등록돼 있으면 그림, 없으면 글자
+    var u = sealUrl(); tail = tail || "";
+    return u ? '<span class="sealw"><span style="visibility:hidden">(인)</span><img class="seal" src="' + u + '" style="width:' + px + 'px;height:' + px + 'px" alt="직인"></span>' + tail : "(인)" + tail;
+  }
+  function sealCard() {
+    var u = sealUrl();
+    return '<section class="card"><h2>직인 등록</h2><p class="note" style="margin-bottom:8px">공문·계약서·견적서·검토확인서의 대표 (인) 자리에 자동으로 찍힙니다. 직인을 스캔하거나 사진 찍은 이미지(PNG·JPG)를 올리세요.</p>' +
+      '<div class="sealbox">' + (u ? '<img src="' + u + '" alt="등록된 직인">' : '<span class="note">등록된 직인이 없습니다.</span>') + '</div>' +
+      '<label class="note" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="seal-clean" checked> 흰 배경을 투명하게 처리</label>' +
+      '<div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="seal-pick">직인 이미지 선택</button>' + (u ? '<button type="button" class="btn bad" data-act="seal-del">삭제</button>' : "") + '<input type="file" id="seal-f" accept="image/png,image/jpeg,image/webp" hidden></div></section>';
+  }
+  function sealProcess(file, clean) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error("이미지를 읽지 못했습니다.")); };
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        for (var side = 240; side >= 80; side -= 40) {
+          var sc = Math.min(1, side / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h; var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, w, h);
+          if (clean) { var id = cx.getImageData(0, 0, w, h), d = id.data; for (var i = 0; i < d.length; i += 4) { var m = Math.min(d[i], d[i + 1], d[i + 2]); if (m > 235) d[i + 3] = 0; else if (m > 190) d[i + 3] = Math.round(d[i + 3] * (235 - m) / 45); } cx.putImageData(id, 0, 0); }
+          var out = cv.toDataURL("image/png"); if (out.length <= 38000) return ok(out);
+        }
+        no(new Error("이미지가 너무 복잡합니다. 배경이 단순한 직인 이미지를 쓰세요."));
+      };
+      img.src = url;
+    });
+  }
+  async function sealFile(file) {
+    try { var out = await sealProcess(file, !!($("#seal-clean") && $("#seal-clean").checked)); edit("g", "seal", { img: out, updatedAt: Date.now() }, 0); flushAll(); render(); toast("직인을 등록했습니다."); }
+    catch (e) { toast(e && e.message ? e.message : "직인을 등록하지 못했습니다."); }
+  }
   function importCard() {
     if (!window.GW || !window.GW.bulkSet) return "";
     return '<section class="card"><h2>자료 가져오기 (JSON 파일)</h2><p class="note" style="margin-bottom:8px">보관해 둔 자료 파일(용역·재검토·거래처)을 한꺼번에 넣습니다. 이미 있는 항목(같은 번호)은 건드리지 않고 없는 것만 추가합니다.</p><button type="button" class="btn" data-act="imp">JSON 파일 선택</button><input type="file" id="imp-f" accept=".json,application/json" hidden></section>';
@@ -655,7 +696,8 @@ textarea { min-height: 70px; resize: vertical; }
 
     colL = h; h = "";
     h += '<section class="card o2"><h2>검토비용</h2><div class="ff">' + fld("검토구분", selc("p", p.id, "kind", p.kind, ["총괄", "취약공종"])) +
-      fld("총공사비 (원, 총괄만)", I("totalCost", p.totalCost, { t: "money", dis: p.kind !== "총괄", ph: "예: 2,486,770,000" })) +
+      fld("총공사비 입력 기준", selc("p", p.id, "costVat", p.costVat === "별도" ? "별도" : "포함", [["포함", "VAT 포함 금액"], ["별도", "VAT 별도 금액 (자동으로 포함 금액 환산)"]])) +
+      fld("총공사비 (원, 총괄만)", I("totalCost", p.totalCost, { t: "money", dis: p.kind !== "총괄", ph: "예: 2,486,770,000" }), "wide") +
       fld("협의 금액 (공급가액, 비우면 자동 산정)", I("feeOverride", p.feeOverride, { t: "money" }), "wide") + "</div>" +
       '<div class="amt"><div><span>공급가액</span><b>' + won(k.a.fee) + '</b></div><div><span>부가세</span><b>' + won(k.a.vat) + '</b></div><div><span>합계금액</span><b>' + won(k.a.total) + "</b></div></div>" +
       '<p class="basis">' + esc(basis(p, c)) + "</p></section>";
@@ -745,7 +787,7 @@ textarea { min-height: 70px; resize: vertical; }
       '<tr><td class="v" rowspan="2">접<br>수</td><td colspan="2">일자시간</td><td class="v" rowspan="4">결<br>재<br>공<br>란</td><td></td><td></td></tr><tr><td colspan="2">번호</td><td></td><td></td></tr>' +
       '<tr><td colspan="3">처리과</td><td></td><td></td></tr><tr><td colspan="3">담당자</td><td></td><td></td></tr></table></div><div class="gm-band thin"></div>' +
       '<div class="gm-body">' + x.body.map(function (b, i) { return "<p>" + (i + 1) + ". " + esc(b) + "</p>"; }).join("") + '<p class="gm-at">&nbsp;※ 첨 부 : ' + esc(x.attach) + " 끝.</p></div>" +
-      '<div class="gm-ft">' + esc(cp.name.replace(/\s/g, "").replace("㈜", "(주)")) + "<br>대 표 이 사&nbsp;&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "").split("").join(" ")) + " (인)</div>";
+      '<div class="gm-ft">' + esc(cp.name.replace(/\s/g, "").replace("㈜", "(주)")) + "<br>대 표 이 사&nbsp;&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "").split("").join(" ")) + " " + sealMark(64) + "</div>";
   }
   function contractHTML(p) {
     var c = cfg(), cp = c.company, cl = clientOf(p.client) || {}, a = amounts(feeOf(p, c), c), t = titleOf(p), d = p.contractedAt || p.contractSentAt || today(), dd = pd(d);
@@ -766,7 +808,7 @@ textarea { min-height: 70px; resize: vertical; }
       ln("나. 용역방법: 용역 대상 안전관리계획서를 제공받은 후 안전관리계획 검토 기준에 따라 검토 시행 후 검토결과를 통보한다.", 1) +
       ln("7. 기타사항", 0) + etc.map(function (x, i) { return ln(K[i] + ". " + esc(x), 1); }).join("") + ln("8. 계약당사자", 0) +
       '<table class="ct-tb" style="text-align:center"><tr><td class="k" style="width:110px">구    분</td><td class="k" style="width:auto">갑(도급자)</td><td class="k" style="width:auto">을(수급자)</td></tr>' +
-      "<tr><td class=\"k\">상호/성명</td>" + td(p.client + (cl.rep ? " / " + cl.rep + " (인)" : "")) + td(cp.cname + "/ " + cp.rep.replace(/^건축사\s*/, "") + " (인)") + "</tr>" +
+      "<tr><td class=\"k\">상호/성명</td>" + td(p.client + (cl.rep ? " / " + cl.rep + " (인)" : "")) + "<td>" + esc(cp.cname + "/ " + cp.rep.replace(/^건축사\s*/, "")) + " " + sealMark(56) + "</td></tr>" +
       '<tr><td class="k">사업자(법인) 번호</td>' + td(cl.bizNo) + td(cp.bizNo) + '</tr><tr><td class="k">주     소</td>' + td(cl.address) + td(cp.caddr) + '</tr><tr><td class="k">전화 / HP</td>' + td(cl.tel) + td(cp.tel) +
       '</tr><tr><td class="k">팩스/이메일</td>' + td((cl.fax || "") + (cl.email ? "/ " + cl.email : "")) + td(cp.fax + "/ " + cp.email) + "</tr></table>" +
       '<p class="ct-art" style="text-align:center;margin-top:10px">' + esc(cp.bank) + "    " + esc(cp.cname) + "</p>";
@@ -799,10 +841,10 @@ textarea { min-height: 70px; resize: vertical; }
       '<tr><td class="k" colspan="2" style="letter-spacing:.4em">공 사 명</td><td class="cc" colspan="3" style="font-weight:600">' + esc(p.name) + "</td></tr>" +
       '<tr><td class="k" colspan="2">현장소재지</td><td class="cc" colspan="3">' + esc(p.site) + "</td></tr>" +
       '<tr><td class="k" colspan="2" style="letter-spacing:.4em">공 사 기 간</td><td colspan="3" style="padding:0"><table class="cv-in"><tr><td>착공예정일</td><td>' + esc(p.startPlan) + '</td><td>준공예정일</td><td>' + esc(p.endPlan) + "</td></tr></table></td></tr>" +
-      '<tr><td class="k" colspan="2" style="letter-spacing:.4em">공 사 금 액</td><td class="cc" colspan="3">' + (p.totalCost ? won(p.totalCost) + "원 (VAT포함)" : "") + "</td></tr></table>" +
+      '<tr><td class="k" colspan="2" style="letter-spacing:.4em">공 사 금 액</td><td class="cc" colspan="3">' + (costIncl(p) != null ? won(costIncl(p)) + "원 (VAT포함)" : "") + "</td></tr></table>" +
       '<div class="cv-bd"><p class="cv-st">「건설기술진흥법 시행령」 제98조에 따라 당해 건설공사의<br>안전관리계획서 내용을 확인하였으며 검토결과 <b>“' + (v || "&nbsp;&nbsp;&nbsp;&nbsp;") + '”</b> 입니다.</p>' +
       '<p class="cv-at">※ 붙 임: 건설공사 안전관리계획서 검토 의견서</p><p class="cv-dt">' + (dt ? dt.getFullYear() + " 년  " + pad(dt.getMonth() + 1) + " 월  " + pad(dt.getDate()) + " 일" : "") + '</p>' +
-      '<div class="cv-sg"><span>검토·확인기관</span><span>' + esc(cp.cname) + "<br>" + esc(cp.repTitle) + "&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "").split("").join(" ")) + '&nbsp;&nbsp;&nbsp;&nbsp;(인)</span></div><p class="cv-to">' + esc(to) + "</p></div></div>";
+      '<div class="cv-sg"><span>검토·확인기관</span><span>' + esc(cp.cname) + "<br>" + esc(cp.repTitle) + "&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "").split("").join(" ")) + '&nbsp;&nbsp;&nbsp;&nbsp;' + sealMark(70) + '</span></div><p class="cv-to">' + esc(to) + "</p></div></div>";
   }
   function quoteHTML(p) {
     var c = cfg(), a = amounts(feeOf(p, c), c), t = titleOf(p), d = p.quoteSentAt || today(), cp = c.company, dt = pd(d);
@@ -813,7 +855,7 @@ textarea { min-height: 70px; resize: vertical; }
       '<div class="q-co"><img src="data:image/jpeg;base64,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" alt=""><span class="n">' + esc(cp.name) + '</span><span class="tg">' + esc(cp.tagline).replace(" / ", "<br>") + '</span></div><div class="q-ad">' + esc(cp.address) + " T." + esc(cp.tel) + ", F." + esc(cp.fax) + '</div><div class="q-band"></div>' +
       '<div class="q-top"><div class="q-l2"><div><b>문서번호:</b><span>' + docNo(d) + '</span></div><div><b>견적일자:</b><span>' + iso(dt) + '</span></div><div><b>수&nbsp;&nbsp;신 :</b><span>' + esc(p.client) + '</span></div><div><b>&nbsp;</b><span>' + (ct ? esc(ct.replace(/님$/, "")) + "님" : "") + '</span></div><div><b>참&nbsp;&nbsp;조 :</b><span></span></div></div>' +
       '<div class="q-r2"><table class="q-bx"><tr><td class="v" rowspan="2">선<br>결</td><td colspan="3" rowspan="2"></td><td class="v" rowspan="2">지<br>시</td><td rowspan="2"></td></tr><tr></tr><tr><td class="v" rowspan="3">접<br>수</td><td colspan="2" rowspan="2">일자</td><td rowspan="2"></td><td class="v" rowspan="3">결<br>재<br>.</td><td rowspan="3"></td></tr><tr></tr><tr><td colspan="2">번호</td><td></td></tr></table>' +
-      '<div class="q-sg"><span>' + esc(cp.repTitle) + "</span><span>" + esc(cp.rep) + "</span></div><div class=\"q-sg\"><span>담&nbsp;&nbsp;&nbsp;&nbsp;당</span><span>" + esc(cp.staff) + "</span></div></div></div>" +
+      '<div class="q-sg"><span>' + esc(cp.repTitle) + "</span><span class=\"sealw\">" + esc(cp.rep) + (sealUrl() ? '<img class="seal" src="' + sealUrl() + '" style="width:48px;height:48px;right:-22px" alt="직인">' : "") + "</span></div><div class=\"q-sg\"><span>담&nbsp;&nbsp;&nbsp;&nbsp;당</span><span>" + esc(cp.staff) + "</span></div></div></div>" +
       '<div class="q-sub"><b>제 목 :</b><b class="tt">' + esc(t) + "</b></div>" +
       '<p class="q-p">1. 귀 사의 무궁한 발전을 기원합니다.</p><p class="q-p">2. 귀 사에서 의뢰하신 “' + esc(t) + "” 에 대한 견적서를 제출합니다.</p>" +
       '<div class="q-amt"><b>1.안전관리계획서검토 총액 : 일금 ' + (a.total != null ? koAmt(a.total) + "원" : "(금액 미정)") + '</b><b class="num">' + (a.total != null ? won(a.total) : "") + "</b><b>vat포함</b></div>" +
@@ -933,6 +975,8 @@ textarea { min-height: 70px; resize: vertical; }
       return;
     }
     if (a === "dlg-close") { S.pdf = null; S.copy = null; return dlgRender(); }
+    if (a === "seal-pick") { var sf = document.getElementById("seal-f"); if (sf) sf.click(); return; }
+    if (a === "seal-del") { edit("g", "seal", { img: "", updatedAt: Date.now() }, 0); flushAll(); render(); return toast("직인을 삭제했습니다."); }
     if (a === "imp") { var inp = document.getElementById("imp-f"); if (inp) inp.click(); return; }
     if (a === "pdf-drive") {
       if (!S.pdf || !window.GW || S.pdf.busy) return;
@@ -969,8 +1013,17 @@ textarea { min-height: 70px; resize: vertical; }
     if (!t.dataset || !t.dataset.c || t.dataset.t === "date" || t.dataset.t === "sel") return;
     var id = t.dataset.id; edit(t.dataset.c, id, setPath({}, t.dataset.f, fieldVal(t)), 600);
   });
+  document.addEventListener("input", function (e) {
+    var t = e.target; if (!t.dataset || t.dataset.c !== "p" || (t.dataset.f !== "totalCost" && t.dataset.f !== "feeOverride")) return;
+    edit("p", t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 700);
+    var p = get("p", t.dataset.id), card = t.closest(".card"); if (!p || !card) return;
+    var c = cfg(), a = amounts(feeOf(p, c), c), bs = card.querySelectorAll(".amt b"), bas = card.querySelector(".basis");
+    if (bs.length === 3) { bs[0].textContent = won(a.fee); bs[1].textContent = won(a.vat); bs[2].textContent = won(a.total); }
+    if (bas) bas.textContent = basis(p, c);
+  });
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t.dataset) return;
+    if (t.id === "seal-f") { var sfl = t.files && t.files[0]; var keep = sfl; t.value = ""; if (keep) sealFile(keep); return; }
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; return render(); }
     if (!t.dataset.c) return;
