@@ -169,7 +169,34 @@ function savePdf(token, folderName, filename, b64) {
 // ---- 백업 ----
 function dailyBackup() {
   const it = DriveApp.getFoldersByName(CFG.BACKUP_FOLDER), f = it.hasNext() ? it.next() : DriveApp.createFolder(CFG.BACKUP_FOLDER);
-  DriveApp.getFileById(P.getProperty('DB_ID')).makeCopy('검토DB 백업 ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), f);
+  const cp = DriveApp.getFileById(P.getProperty('DB_ID')).makeCopy('검토DB 백업 ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), f);
+  try { readable_(SpreadsheetApp.openById(cp.getId())); } catch (e) { Logger.log('읽기용 시트 실패: ' + e); }
   const files = []; const fi = f.getFiles(); while (fi.hasNext()) files.push(fi.next());
   files.sort((x, y) => y.getDateCreated() - x.getDateCreated()).slice(CFG.BACKUP_KEEP).forEach((x) => x.setTrashed(true));
+}
+
+// 백업 사본에만 사람이 읽을 수 있는 시트(프로젝트·재검토·거래처·설정)를 추가한다. 원본 DB는 건드리지 않는다.
+function readable_(ss) {
+  const src = ss.getSheetByName('문서'); if (!src || src.getLastRow() < 2) return;
+  const NAMES = { projects: '읽기용_프로젝트', rereviews: '읽기용_재검토', clients: '읽기용_거래처', config: '읽기용_설정' }, by = {};
+  src.getRange(2, 1, src.getLastRow() - 1, 6).getValues().forEach((r) => {
+    if (String(r[5]) === '삭제' || !r[1]) return;
+    let d = {}; try { d = JSON.parse(r[3] || '{}'); } catch (e) {}
+    (by[r[1]] = by[r[1]] || []).push({ id: String(r[2]), d: d });
+  });
+  Object.keys(by).forEach((col) => {
+    const rows = by[col], keys = [];
+    rows.forEach((x) => Object.keys(x.d).forEach((k) => { if (keys.indexOf(k) < 0) keys.push(k); }));
+    const cell = (v) => {
+      if (v == null) return '';
+      if (typeof v === 'object') v = JSON.stringify(v);
+      v = String(v);
+      if (v.indexOf('data:image') === 0) return '(이미지)';
+      return v.length > 2000 ? v.slice(0, 2000) + '…' : v;
+    };
+    const sh = ss.insertSheet(NAMES[col] || '읽기용_' + col);
+    const out = [['id'].concat(keys)].concat(rows.map((x) => [x.id].concat(keys.map((k) => cell(x.d[k])))));
+    sh.getRange(1, 1, out.length, out[0].length).setValues(out);
+    sh.getRange(1, 1, 1, out[0].length).setFontWeight('bold'); sh.setFrozenRows(1);
+  });
 }

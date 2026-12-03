@@ -361,6 +361,13 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .sit .sia { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; } .sit .sia span { font-size: 11.5px; color: var(--mute); white-space: nowrap; } .sit .sia input { flex: 1; min-width: 0; }
 .supit { margin-top: 10px; border-top: 1px dashed var(--line); } .sit { display: grid; grid-template-columns: 26px 92px 190px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; } .sit .no { font-size: 12px; color: var(--mute); text-align: right; }
 @media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .sia { grid-column: 2 / 4; flex-direction: column; align-items: stretch; gap: 3px; } .sit .sia input[type=text] { grid-column: auto; } .sit .btn { grid-column: 2 / 4; } }
+.pp.rp { width: 612px; font-family: "Noto Sans KR","Pretendard","맑은 고딕","Malgun Gothic",sans-serif; font-size: 11.5px; color: #111; line-height: 1.5; }
+.rp-co { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; } .rp-ad { text-align: center; font-size: 9.5px; color: #444; margin: 3px 0 8px; padding-bottom: 7px; border-bottom: 2px solid #000; }
+.rp-t { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .06em; margin: 16px 0 3px; } .rp-s { text-align: center; font-size: 11px; color: #333; margin-bottom: 14px; }
+.rp-h { font-size: 13px; font-weight: 700; margin: 14px 0 6px; } .rp-h small { font-weight: 400; font-size: 10.5px; color: #444; margin-left: 6px; }
+.rp-kk { display: flex; border: 1.5px solid #000; } .rp-k { flex: 1; min-width: 0; padding: 7px 8px; border-right: 1px solid #000; } .rp-k:last-child { border-right: 0; } .rp-k span { display: block; font-size: 10px; color: #333; } .rp-k b { display: block; font-size: 14.5px; margin: 2px 0; white-space: nowrap; } .rp-k i { display: block; font-style: normal; font-size: 9px; color: #444; }
+.rp-tb { width: 100%; border-collapse: collapse; font-size: 10.5px; border: 1.5px solid #000; } .rp-tb th { background: #F2F2F2; border: 1px solid #000; padding: 4px 3px; font-weight: 700; text-align: center; } .rp-tb td { border: 1px solid #000; padding: 4px 4px; text-align: center; } .rp-tb td.nu { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .rp-tb tr.tt td { font-weight: 700; background: #F2F2F2; }
+.rp-n { font-size: 9.5px; color: #444; margin-top: 8px; }
 .pp.sq { width: 612px; font-family: "굴림체","GulimChe","굴림","Gulim","Noto Sans KR","맑은 고딕",monospace; font-size: 13px; line-height: 1.5; color: #000; } .pp.sq b { font-weight: 700; }
 .sq-co { text-align: center; font-family: "굴림체","GulimChe","굴림","Gulim","Noto Sans KR","맑은 고딕",monospace; font-size: 24px; font-weight: 700; letter-spacing: .06em; margin-top: 6px; } .sq-ad { text-align: center; font-size: 10.5px; margin: 5px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
 .sq-mt { border-bottom: 1px solid #000; padding-bottom: 8px; margin-bottom: 14px; font-size: 14px; } .sq-mt > div { margin: 3px 0; } .sq-mt span { display: inline-block; width: 78px; font-weight: 700; } .sq-mt b { font-size: 15.5px; }
@@ -707,7 +714,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (tot) seg.forEach(function (x) { if (!x.v) return; var l = C * x.v / tot; g += '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="' + x.c + '" stroke-width="20" stroke-dasharray="' + l + " " + (C - l) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 75 75)"/>'; off += l; });
     return '<svg viewBox="0 0 150 150" role="img" aria-label="진행 단계 분포">' + g + '<text x="75" y="73" text-anchor="middle" style="font:700 24px var(--font);fill:var(--ink)">' + tot + '</text><text x="75" y="92" text-anchor="middle" style="font:12px var(--font);fill:var(--mute)">전체 용역</text></svg>';
   }
-  function statsHTML() {
+  function statsData() {
     var c = cfg(), cur = String(new Date().getFullYear()), ys = {}; ys[cur] = 1;
     var cp = {}, cr = {}, ap = {}, ar = {}, pp = {}, ps = {};   // 월별: 건수/금액(VAT포함)/입금액
     var add = function (o, k, v) { o[k] = (o[k] || 0) + v; };
@@ -715,18 +722,46 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     list("r").forEach(function (q) { var k = rBase(q).slice(0, 7); if (!k) return; ys[k.slice(0, 4)] = 1; var t = amounts(reFee(q, c), c).total || 0; add(cr, k, 1); add(ar, k, t); if (q.paidAt) add(pp, k, t); });
     var yl = Object.keys(ys).sort().reverse(); if (!S.cy || !ys[S.cy]) S.cy = cur;
     var sumY = function (o, y) { return Object.keys(o).filter(function (k) { return k.slice(0, 4) === y; }).reduce(function (a, k) { return a + o[k]; }, 0); };
+    return { cp: cp, cr: cr, ap: ap, ar: ar, pp: pp, yl: yl, sumY: sumY };
+  }
+  function statsHTML() {
+    var D = statsData(), cp = D.cp, cr = D.cr, ap = D.ap, ar = D.ar, pp = D.pp, yl = D.yl, sumY = D.sumY;
     var rowOf = function (lab, src, fmt, bold) { var t = 0, td = ""; for (var m = 1; m <= 12; m++) { var n = src[S.cy + "-" + pad(m)] || 0; t += n; td += '<td class="' + (fmt ? "n" : "c") + '">' + (n ? (fmt ? won(n) : n) : '<span style="color:var(--mute)">-</span>') + "</td>"; } return '<tr' + (bold ? ' style="font-weight:700;background:var(--surface2)"' : "") + '><td class="w">' + lab + "</td>" + td + '<td class="' + (fmt ? "n" : "c") + '" style="font-weight:700">' + (fmt ? won(t) : t) + "</td></tr>"; };
     var both = function (a, b) { var o = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { o[k] = (a[k] || 0) + (b[k] || 0); }); return o; };
     var head = '<thead><tr><th></th>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return "<th>" + m + "월</th>"; }).join("") + "<th>합계</th></tr></thead>";
     var nT = sumY(cp, S.cy) + sumY(cr, S.cy), aT = sumY(ap, S.cy) + sumY(ar, S.cy), pT = sumY(pp, S.cy);
     var tile = function (l, v, sub) { return '<div class="tile"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + sub + "</div></div>"; };
-    var h = '<div class="bar"><h2 style="margin:0;font-size:17px">연도별 통계</h2><select data-s="cy" aria-label="연도 선택" style="width:auto">' + yl.map(function (y) { return '<option value="' + y + '"' + (y === S.cy ? " selected" : "") + ">" + y + "년</option>"; }).join("") + '</select><span class="note">계약일 기준 (재검토는 계약일, 없으면 접수일)</span></div>' +
+    var h = '<div class="bar"><h2 style="margin:0;font-size:17px">연도별 통계</h2><select data-s="cy" aria-label="연도 선택" style="width:auto">' + yl.map(function (y) { return '<option value="' + y + '"' + (y === S.cy ? " selected" : "") + ">" + y + "년</option>"; }).join("") + '</select><span class="note">계약일 기준 (재검토는 계약일, 없으면 접수일)</span><span class="sp"></span><button type="button" class="btn pri" data-act="stats-pdf"' + (S.gen ? " disabled" : "") + '>보고서 PDF</button></div>' +
       '<div class="tiles">' + tile(S.cy + "년 검토 횟수", nT + "건", "용역 " + sumY(cp, S.cy) + " + 재검토 " + sumY(cr, S.cy)) + tile(S.cy + "년 계약금액 (VAT 포함)", won(aT) + "원", "용역 " + won(sumY(ap, S.cy)) + " · 재검토 " + won(sumY(ar, S.cy))) + tile("입금 완료", won(pT) + "원", "입금한 건의 금액") + tile("미수금", won(aT - pT) + "원", "아직 입금 전") + "</div>";
     h += '<section class="card"><h2>월별 검토 횟수 <small>' + S.cy + "년</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 검토", cp) + rowOf("재검토", cr) + rowOf("합계", both(cp, cr), false, true) + "</tbody></table></div></section>";
     h += '<section class="card"><h2>월별 계약금액 <small>' + S.cy + "년 · VAT 포함(원)</small></h2><div class=\"tw\"><table class=\"t st-t\">" + head + "<tbody>" + rowOf("용역 계약금액", ap, true) + rowOf("재검토 금액", ar, true) + rowOf("합계", both(ap, ar), true, true) + rowOf("입금 완료", pp, true) + "</tbody></table></div></section>";
     h += '<section class="card"><h2>연도별 합계</h2><div class="tw"><table class="t st-t"><thead><tr><th>연도</th><th>검토 횟수</th><th>용역</th><th>재검토</th><th>계약금액 (VAT 포함)</th><th>입금 완료</th><th>미수금</th></tr></thead><tbody>' +
       yl.map(function (y) { var n1 = sumY(cp, y), n2 = sumY(cr, y), a = sumY(ap, y) + sumY(ar, y), q = sumY(pp, y); return "<tr><td class=\"c\">" + y + "년</td><td class=\"c\" style=\"font-weight:700\">" + (n1 + n2) + "건</td><td class=\"c\">" + n1 + "</td><td class=\"c\">" + n2 + "</td><td class=\"n\">" + won(a) + "</td><td class=\"n\">" + won(q) + "</td><td class=\"n\">" + won(a - q) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
     return '<div class="stack">' + h + "</div>";
+  }
+  async function makeStatsPdf() {
+    if (!pdfGuard()) return;
+    var D = statsData(), y = S.cy, c = cfg(), cp = c.company, N = function (o, m) { return o[y + "-" + pad(m)] || 0; };
+    var rows = [], T = { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0 };
+    for (var m = 1; m <= 12; m++) {
+      var a = N(D.cp, m), b = N(D.cr, m), d = N(D.ap, m), e = N(D.ar, m), f = N(D.pp, m);
+      T.a += a; T.b += b; T.c += a + b; T.d += d; T.e += e; T.f += f;
+      rows.push("<tr><td>" + m + "월</td><td>" + (a || "-") + "</td><td>" + (b || "-") + "</td><td>" + (a + b || "-") + '</td><td class="nu">' + (d ? won(d) : "-") + '</td><td class="nu">' + (e ? won(e) : "-") + '</td><td class="nu">' + (d + e ? won(d + e) : "-") + '</td><td class="nu">' + (f ? won(f) : "-") + '</td><td class="nu">' + (d + e - f ? won(d + e - f) : "-") + "</td></tr>");
+    }
+    var tot = T.d + T.e, dt = new Date(), ds = dt.getFullYear() + ". " + pad(dt.getMonth() + 1) + ". " + pad(dt.getDate()) + ".";
+    var sum = function (l, v, s2) { return '<div class="rp-k"><span>' + l + "</span><b>" + v + "</b><i>" + s2 + "</i></div>"; };
+    var p1 = '<div class="rp-co">' + esc(cp.cname) + '</div><div class="rp-ad">' + esc(cp.address) + " / TEL " + esc(cp.tel) + '</div><div class="rp-t">안전관리계획서 검토 실적 보고서</div><div class="rp-s">' + y + '년 (계약일 기준) · 작성일 ' + ds + "</div>" +
+      '<div class="rp-h">1. 요약</div><div class="rp-kk">' + sum("검토 횟수", T.c + "건", "용역 " + T.a + " + 재검토 " + T.b) + sum("계약금액 (VAT 포함)", won(tot) + "원", "용역 " + won(T.d) + " · 재검토 " + won(T.e)) + sum("입금 완료", won(T.f) + "원", "입금일이 있는 건") + sum("미수금", won(tot - T.f) + "원", "입금 전 금액") + "</div>" +
+      '<div class="rp-h">2. 월별 현황 <small>금액 단위: 원, VAT 포함</small></div><table class="rp-tb"><thead><tr><th rowspan="2">구분</th><th colspan="3">검토 횟수(건)</th><th colspan="5">금액(원)</th></tr><tr><th>용역</th><th>재검토</th><th>합계</th><th>용역</th><th>재검토</th><th>합계</th><th>입금</th><th>미수</th></tr></thead><tbody>' + rows.join("") +
+      '<tr class="tt"><td>합계</td><td>' + T.a + "</td><td>" + T.b + "</td><td>" + T.c + '</td><td class="nu">' + won(T.d) + '</td><td class="nu">' + won(T.e) + '</td><td class="nu">' + won(tot) + '</td><td class="nu">' + won(T.f) + '</td><td class="nu">' + won(tot - T.f) + "</td></tr></tbody></table>";
+    var yr = D.yl.map(function (q) { var n1 = D.sumY(D.cp, q), n2 = D.sumY(D.cr, q), t = D.sumY(D.ap, q) + D.sumY(D.ar, q), pd2 = D.sumY(D.pp, q); return "<tr><td>" + q + '년</td><td>' + n1 + "</td><td>" + n2 + "</td><td><b>" + (n1 + n2) + '</b></td><td class="nu">' + won(t) + '</td><td class="nu">' + won(pd2) + '</td><td class="nu">' + won(t - pd2) + "</td></tr>"; }).join("");
+    var p3 = '<div class="rp-h">3. 연도별 합계</div><table class="rp-tb"><thead><tr><th>연도</th><th>용역(건)</th><th>재검토(건)</th><th>검토 횟수</th><th>계약금액</th><th>입금 완료</th><th>미수금</th></tr></thead><tbody>' + yr + "</tbody></table>" +
+      '<p class="rp-n">※ 검토 횟수·금액은 계약일 기준이며, 재검토는 재검토 계약일(없으면 접수일) 기준입니다. 입금액은 입금일이 입력된 건의 금액 전체입니다.</p>';
+    var two = D.yl.length > 6;
+    await runPdf(async function () {
+      var pages = two ? [p1, p3] : [p1 + p3];
+      await pdfFromPages(pages.map(function (h, i) { return '<div class="pb"><div class="pp rp">' + h + "</div></div>" + (pages.length > 1 ? '<div class="ft"><span class="l"></span><span class="n">- ' + (i + 1) + " / " + pages.length + ' -</span><span class="rt"></span></div>' : ""); }), "안전관리계획서_검토실적보고서_" + y + "년.pdf", y + "년 검토 실적 보고서");
+    });
   }
   function boardHTML() {
     var ps = list("p").map(function (p) { return { p: p, k: stat(p) }; });
@@ -792,9 +827,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var body = view.slice((S.page - 1) * PER, S.page * PER).map(function (p) {
       var a = amounts(feeOf(p, c), c), rs = rrOf(p.id), rsum = rs.reduce(function (s, r) { return s + (reFee(r, c) || 0); }, 0), un = a.total == null ? null : p.paidAt ? 0 : a.total;
       return '<tr class="go" data-act="open" data-id="' + p.id + '" data-back="ledger"><td class="c">' + p.no + '</td><td class="w">' + esc(p.name) + '</td><td>' + esc(p.client) + '</td><td class="c">' + esc(p.kind) + '</td><td class="c">' + sd(p.contractedAt) + '</td><td class="c">' + sd(p.confirmSentAt) +
-        '</td><td class="r">' + won(a.fee) + '</td><td class="r">' + won(a.vat) + '</td><td class="r">' + won(a.total) + '</td><td class="c">' + sd(p.invoiceAt) + '</td><td class="c">' + sd(p.paidAt) + '</td><td class="c">' +
-        (a.fee == null ? "" : p.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="r">' + won(un) + '</td><td class="r">' + won(p.cum) + '</td><td class="c">' + (p.cnt == null ? "" : p.cnt) +
-        '</td><td class="c">' + rs.length + '</td><td class="r">' + won(rsum) + '</td><td class="w">' + esc(p.memo) + "</td></tr>";
+        '</td><td class="nu">' + won(a.fee) + '</td><td class="nu">' + won(a.vat) + '</td><td class="nu">' + won(a.total) + '</td><td class="c">' + sd(p.invoiceAt) + '</td><td class="c">' + sd(p.paidAt) + '</td><td class="c">' +
+        (a.fee == null ? "" : p.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="nu">' + won(un) + '</td><td class="nu">' + won(p.cum) + '</td><td class="c">' + (p.cnt == null ? "" : p.cnt) +
+        '</td><td class="c">' + rs.length + '</td><td class="nu">' + won(rsum) + '</td><td class="w">' + esc(p.memo) + "</td></tr>";
     }).join("");
     return '<div class="filters"><label class="ft-i"><span>검색</span><input type="text" id="s-q" data-s="q" placeholder="용역명·거래처" value="' + esc(S.q) + '"></label>' +
       '<label class="ft-i"><span>계약연도</span><select id="s-yr" data-s="yr"><option value="all">전체</option>' + Object.keys(years).sort().map(function (y) { return '<option value="' + y + '"' + (S.yr === y ? " selected" : "") + ">" + y + "년</option>"; }).join("") + "</select></label>" +
@@ -802,7 +837,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<span class="sp"></span><button type="button" class="btn" data-act="csv">CSV 저장</button><button type="button" class="btn pri" data-act="newp">+ 새 용역 등록</button></div>' +
       (pre ? '<p class="note" style="margin-bottom:8px">계약 전(견적 단계) ' + pre + "건은 계약일을 입력하면 대장에 들어옵니다.</p>" : "") +
       (rows.length ? '<div class="tw"><table class="t"><thead><tr><th>No</th><th>용역명</th><th>거래처명</th><th>검토구분</th><th>계약일</th><th>제출일</th><th>검토비용<br>(공급가액)</th><th>부가세</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>누계<br>검토비용</th><th>누계<br>건수</th><th>재검토<br>횟수</th><th>재검토<br>누계비용</th><th>비고</th></tr></thead><tbody>' + body +
-        '</tbody><tfoot><tr><td></td><td colspan="5">합계 (' + view.length + '건)</td><td class="r">' + won(tf) + '</td><td class="r">' + won(tv) + '</td><td class="r">' + won(tt) + '</td><td colspan="3"></td><td class="r">' + won(tm) + '</td><td colspan="2"></td><td class="c">' + trc + '</td><td class="r">' + won(trf) + '</td><td></td></tr></tfoot></table></div>' + pagerHTML(pages, view.length) + ''
+        '</tbody><tfoot><tr><td></td><td colspan="5">합계 (' + view.length + '건)</td><td class="nu">' + won(tf) + '</td><td class="nu">' + won(tv) + '</td><td class="nu">' + won(tt) + '</td><td colspan="3"></td><td class="nu">' + won(tm) + '</td><td colspan="2"></td><td class="c">' + trc + '</td><td class="nu">' + won(trf) + '</td><td></td></tr></tfoot></table></div>' + pagerHTML(pages, view.length) + ''
         : '<div class="card empty"><h2>계약된 용역이 없습니다</h2><p>용역 상세에서 계약일을 입력하면 자동으로 대장에 올라옵니다.</p></div>');
   }
 
@@ -960,7 +995,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     h += '<div class="tw"><table class="t"><thead><tr><th>No</th><th>원 용역명</th><th>차수</th><th>재검토 사유</th><th>구분</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>제출일</th><th>재검토비용<br>(공급가액)</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>비고</th></tr></thead><tbody>' +
       rs.map(function (r, i) { var a = amounts(reFee(r, c), c), p = get("p", r.pid), due = rBase(r) ? dueOf(rBase(r)) : "";
         return '<tr class="go" data-act="selr" data-id="' + r.id + '"' + (S.selR === r.id ? ' style="background:var(--accent-bg)"' : "") + '><td class="c">' + (rs.length - i) + '</td><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="c">' + rNth(r) + '차</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + esc(r.kind) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + sd(r.submittedAt) +
-          '</td><td class="r">' + won(a.fee) + '</td><td class="r">' + won(a.total) + '</td><td class="c">' + sd(r.invoiceAt) + '</td><td class="c">' + sd(r.paidAt) + '</td><td class="c">' + (a.fee == null ? "" : r.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="r">' + won(a.total == null ? null : r.paidAt ? 0 : a.total) + '</td><td class="w">' + esc(r.memo) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+          '</td><td class="nu">' + won(a.fee) + '</td><td class="nu">' + won(a.total) + '</td><td class="c">' + sd(r.invoiceAt) + '</td><td class="c">' + sd(r.paidAt) + '</td><td class="c">' + (a.fee == null ? "" : r.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="nu">' + won(a.total == null ? null : r.paidAt ? 0 : a.total) + '</td><td class="w">' + esc(r.memo) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     var sel = S.selR && get("r", S.selR); if (sel) h += '<div style="margin-top:12px">' + rrHTMLForm(sel) + "</div>";
     return h;
   }
@@ -998,17 +1033,20 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   /* ---- 용역 상세 ---- */
   function chkProgress(p) { var n = 0; GRP.forEach(function (x) { if ((p.chk && p.chk[x.id] || {}).r) n++; }); return n; }
   /* ---- 직인 ---- */
-  function sealUrl() { var d = get("g", "seal"); return d && d.img ? d.img : ""; }
-  function sealMark(px, tail) {   // 문서의 (인) 자리: 직인이 등록돼 있으면 그림, 없으면 글자
-    var u = sealUrl(); tail = tail || "";
+  function sealUrl(k) { var d = get("g", k || "seal"); return d && d.img ? d.img : ""; }
+  function sealMark(px, tail, k) {   // 문서의 (인) 자리: 직인이 등록돼 있으면 그림, 없으면 글자
+    var u = sealUrl(k); tail = tail || "";
     return u ? '<span class="sealw"><span style="visibility:hidden">(인)</span><img class="seal" src="' + u + '" style="width:' + px + 'px;height:' + px + 'px" alt="직인"></span>' + tail : "(인)" + tail;
   }
+  function sealOne(k, title, desc) {
+    var u = sealUrl(k);
+    return '<section class="card"><h2>' + title + '</h2><p class="note" style="margin-bottom:8px">' + desc + ' 직인을 스캔하거나 사진 찍은 이미지(PNG·JPG)를 올리세요.</p>' +
+      '<div class="sealbox">' + (u ? '<img src="' + u + '" alt="등록된 이미지">' : '<span class="note">등록된 이미지가 없습니다.</span>') + '</div>' +
+      '<label class="note" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="seal-clean-' + k + '" checked> 흰 배경을 투명하게 처리</label>' +
+      '<div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="seal-pick" data-k="' + k + '">이미지 선택</button>' + (u ? '<button type="button" class="btn bad" data-act="seal-del" data-k="' + k + '">삭제</button>' : "") + '<input type="file" id="seal-f-' + k + '" data-k="' + k + '" accept="image/*" hidden></div></section>';
+  }
   function sealCard() {
-    var u = sealUrl();
-    return '<section class="card"><h2>직인 등록</h2><p class="note" style="margin-bottom:8px">공문·계약서·견적서·검토확인서의 대표 (인) 자리에 자동으로 찍힙니다. 직인을 스캔하거나 사진 찍은 이미지(PNG·JPG)를 올리세요.</p>' +
-      '<div class="sealbox">' + (u ? '<img src="' + u + '" alt="등록된 직인">' : '<span class="note">등록된 직인이 없습니다.</span>') + '</div>' +
-      '<label class="note" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="seal-clean" checked> 흰 배경을 투명하게 처리</label>' +
-      '<div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="seal-pick">직인 이미지 선택</button>' + (u ? '<button type="button" class="btn bad" data-act="seal-del">삭제</button>' : "") + '<input type="file" id="seal-f" accept="image/*" hidden></div></section>';
+    return sealOne("seal", "직인 등록 (대표)", "공문·계약서·견적서·검토확인서의 대표 (인) 자리에 자동으로 찍힙니다.") + sealOne("seal2", "확인자 직인 등록", "검토확인서의 확인자 (인) 자리에 자동으로 찍힙니다.");
   }
   function sealProcess(file, clean) {
     return new Promise(function (ok, no) {
@@ -1027,8 +1065,8 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       img.src = url;
     });
   }
-  async function sealFile(file) {
-    try { var out = await sealProcess(file, !!($("#seal-clean") && $("#seal-clean").checked)); edit("g", "seal", { img: out, updatedAt: Date.now() }, 0); flushAll(); render(); toast("직인을 등록했습니다."); }
+  async function sealFile(file, k) {
+    try { var out = await sealProcess(file, !!($("#seal-clean-" + k) && $("#seal-clean-" + k).checked)); edit("g", k, { img: out, updatedAt: Date.now() }, 0); flushAll(); render(); toast("등록했습니다."); }
     catch (e) { toast(e && e.message ? e.message : "직인을 등록하지 못했습니다."); }
   }
   function importCard() {
@@ -1227,7 +1265,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     return '<div class="cv"><table class="cv-tb"><colgroup><col style="width:35px"><col style="width:126px"><col style="width:158px"><col style="width:113px"><col style="width:170px"></colgroup>' +
       '<tr class="r0"><td colspan="5" class="cv-t">' + (o.title || "건설공사 안전관리계획서 확인서") + '</td></tr>' +
       '<tr style="height:43px">' + k("확<br>인<br>자", ' rowspan="4"') + k("명칭(상호)") + cc(esc(cp.cname), ' style="line-height:1.15"') + k("전 화 번 호") + cc(esc(cp.tel)) + "</tr>" +
-      '<tr style="height:40px">' + k("성&nbsp;&nbsp;&nbsp;&nbsp;명", ' rowspan="2"') + cc(esc(c.company.checker) + "&nbsp;&nbsp;&nbsp;(인)") + k("생년월일") + cc(esc(c.company.checkerBirth)) + "</tr>" +
+      '<tr style="height:40px">' + k("성&nbsp;&nbsp;&nbsp;&nbsp;명", ' rowspan="2"') + cc(esc(c.company.checker) + "&nbsp;&nbsp;&nbsp;" + sealMark(44, "", "seal2")) + k("생년월일") + cc(esc(c.company.checkerBirth)) + "</tr>" +
       '<tr style="height:49px">' + cc("■ " + esc(gu) + " 건설(건축)공사 안전관리계획 검토기관", ' colspan="3" style="font-weight:600"') + "</tr>" +
       '<tr style="height:51px">' + k("사무소 소재지", ' style="font-size:13px;letter-spacing:0"') + cc(esc(cp.address.replace(/^우\)\d+\s*/, "")), ' colspan="3" style="font-size:14px;letter-spacing:-.02em"') + "</tr>" +
       '<tr style="height:45px">' + k("공&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;사&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;명", ' colspan="2"') + cc(esc(p.name), ' colspan="3"') + "</tr>" +
@@ -1386,9 +1424,10 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       return;
     }
     if (a === "dlg-close") { S.pdf = null; S.copy = null; return dlgRender(); }
-    if (a === "seal-pick") { var sf = document.getElementById("seal-f"); if (sf) sf.click(); return; }
-    if (a === "seal-del") { edit("g", "seal", { img: "", updatedAt: Date.now() }, 0); flushAll(); render(); return toast("직인을 삭제했습니다."); }
+    if (a === "seal-pick") { var sf = document.getElementById("seal-f-" + b.dataset.k); if (sf) sf.click(); return; }
+    if (a === "seal-del") { edit("g", b.dataset.k, { img: "", updatedAt: Date.now() }, 0); flushAll(); render(); return toast("삭제했습니다."); }
     if (a === "presend") { var pq = get("p", id); edit("p", id, { preSend: pq && pq.preSend ? "" : "1" }, 0); return render(); }
+    if (a === "stats-pdf") { flushAll(); return makeStatsPdf(); }
     if (a === "bkp-json") {
       flushAll(); var out = { app: "안전관리계획서 검토관리", exportedAt: new Date().toISOString(), projects: {}, rereviews: {}, clients: {}, config: {} };
       [["p", "projects"], ["r", "rereviews"], ["c", "clients"], ["g", "config"]].forEach(function (m) { S.docs[m[0]].forEach(function (_, id) { out[m[1]][id] = get(m[0], id); }); });
@@ -1447,7 +1486,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   });
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t.dataset) return;
-    if (t.id === "seal-f") { var sfl = t.files && t.files[0]; var keep = sfl; t.value = ""; if (keep) sealFile(keep); return; }
+    if (/^seal-f-/.test(t.id)) { var sfl = t.files && t.files[0]; var keep = sfl; t.value = ""; if (keep) sealFile(keep, t.dataset.k); return; }
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; S.page = 1; return render(); }
     if (!t.dataset.c) return;
