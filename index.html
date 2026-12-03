@@ -243,6 +243,8 @@ textarea { min-height: 70px; resize: vertical; }
 .dcols[data-t="c"] .o1, .dcols[data-t="c"] .o2, .dcols[data-t="c"] .o3, .dcols[data-t="c"] .o4, .dcols[data-t="c"] .o6,
 .dcols[data-t="d"] .o1, .dcols[data-t="d"] .o2, .dcols[data-t="d"] .o3, .dcols[data-t="d"] .o4, .dcols[data-t="d"] .o5 { display: none; }
 .dtabs { margin-top: 4px; }
+.savebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .savebar .btn { width: 100%; min-height: 46px; } }
 .dcols .o1 { order: 1; } .dcols .o2 { order: 2; } .dcols .o3 { order: 3; } .dcols .o4 { order: 4; } .dcols .o5 { order: 5; } .dcols .o6 { order: 6; }
 @media (min-width: 1100px) {
   .dcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -740,6 +742,7 @@ textarea { min-height: 70px; resize: vertical; }
             inp("p", p.id, "chk." + gid + ".n", x.n, { ph: "비고" }) + "</div>";
         });
       });
+      h += '<div class="savebar"><button type="button" class="btn pri" data-act="chk-save"' + (S.gen ? " disabled" : "") + '>저장하고 확인서 PDF 만들기</button><span class="note">체크 내용은 저장되고, 체크하지 않은 항목은 “해당없음”으로 확인서·검토의견서가 만들어집니다.</span></div>';
     }
     h += "</section>";
     colR += h; h = "";
@@ -979,6 +982,7 @@ textarea { min-height: 70px; resize: vertical; }
     if (a === "addc") { var pp = get("p", S.sel); var nc = await create("c", { name: pp.client, rep: "", bizNo: "", address: "", tel: "", fax: "", email: "", contact: pp.contact || "", memo: "" }); toast("거래처 목록에 추가했습니다."); return render(); }
     if (a === "quote-pdf") return makeQuote(S.sel);
     if (a === "confirm-pdf") return makeConfirm(S.sel);
+    if (a === "chk-save") { flushAll(); toast("저장했습니다. 확인서 PDF를 만듭니다."); return makeConfirm(S.sel); }
     if (a === "doc-pdf") return makeDoc(S.sel, b.dataset.d);
     if (a === "copy-doc") { var q = get("p", S.sel), kind = b.dataset.d; S.copy = { title: { quote: "견적서 송부 공문 문안", contract: "계약서 송부 문안", confirm: "검토확인서 송부 공문 문안" }[kind], text: docText(q, kind) }; return dlgRender(); }
     if (a === "copy-do") {
