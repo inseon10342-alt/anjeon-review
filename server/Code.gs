@@ -31,7 +31,7 @@ function setup() {
   const ss = db_();
   sheet_(ss, '문서', ['키', '표', 'id', '내용(JSON)', '수정시각', '삭제']);
   sheet_(ss, '변경이력', ['시각', '사용자', '동작', '키']);
-  const u = sheet_(ss, '사용자', ['이름', '이메일', '권한(관리자/일반/조회)', '상태(승인/차단)', '메모']);
+  const u = sheet_(ss, '사용자', ['이름', '이메일', '권한(관리자/일반/조회)', '상태(승인/차단)', '메모', 'PIN(선택, 6자 이상)']);
   if (u.getLastRow() < 2) u.appendRow(['관리자', Session.getEffectiveUser().getEmail(), '관리자', '승인', '설치한 사람']);
   sheet_(ss, '기기', ['해시', '이메일', '기기 이름', '등록일', '만료일', '상태(사용/해제/차단)']);
   const first = ss.getSheetByName('Sheet1') || ss.getSheetByName('시트1');
@@ -61,7 +61,7 @@ function findUser_(email) {
   for (let i = 1; i < v.length; i++) {
     if (String(v[i][1]).trim().toLowerCase() === email) {
       const role = String(v[i][2]).trim();
-      return { name: String(v[i][0]), email: email, role: RANK[role] == null ? '조회' : role, status: String(v[i][3]).trim() };
+      return { name: String(v[i][0]), email: email, role: RANK[role] == null ? '조회' : role, status: String(v[i][3]).trim(), pin: String(v[i][5] == null ? '' : v[i][5]).trim() };
     }
   }
   return null;
@@ -72,18 +72,20 @@ function requestCode(email) {
   if (!u || u.status !== '승인') return { ok: false, msg: '등록되지 않은 이메일입니다. 관리자에게 문의하세요.' };
   if (C.get('rl:' + email)) return { ok: false, msg: '잠시 후 다시 요청하세요. (30초)' };
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  C.put('code:' + email, hash_(code), CFG.CODE_MIN * 60); C.put('try:' + email, '0', CFG.CODE_MIN * 60); C.put('rl:' + email, '1', 30);
-  MailApp.sendEmail({ to: email, subject: '[안전관리계획서 검토관리] 인증번호 ' + code, body: '인증번호: ' + code + '\n' + CFG.CODE_MIN + '분 안에 입력하세요. 본인이 요청하지 않았다면 무시하세요.' });
+  C.put('code:' + email, hash_(code), CFG.CODE_MIN * 60); C.put('rl:' + email, '1', 30);
+  try { MailApp.sendEmail({ to: email, subject: '[안전관리계획서 검토관리] 인증번호 ' + code, body: '인증번호: ' + code + '\n' + CFG.CODE_MIN + '분 안에 입력하세요. 본인이 요청하지 않았다면 무시하세요.' }); }
+  catch (err) { return { ok: false, msg: '메일을 보내지 못했습니다. 관리자가 정해준 PIN으로 로그인하세요.' }; }
   return { ok: true };
 }
 function verifyCode(email, code, deviceName) {
   email = String(email || '').trim().toLowerCase();
   const C = CacheService.getScriptCache(), u = findUser_(email);
   if (!u || u.status !== '승인') return { ok: false, msg: '사용 권한이 없습니다.' };
-  const tries = Number(C.get('try:' + email) || 0), want = C.get('code:' + email);
-  if (!want || tries >= 5) return { ok: false, msg: '인증번호를 다시 요청하세요.' };
-  if (hash_(String(code || '').trim()) !== want) { C.put('try:' + email, String(tries + 1), CFG.CODE_MIN * 60); return { ok: false, msg: '인증번호가 맞지 않습니다.' }; }
-  C.remove('code:' + email);
+  const tries = Number(C.get('try:' + email) || 0), want = C.get('code:' + email), given = String(code || '').trim();
+  if (tries >= 5) return { ok: false, msg: '시도 횟수를 넘었습니다. 10분 뒤에 다시 하세요.' };
+  const okCode = !!want && hash_(given) === want, okPin = u.pin.length >= 6 && given === u.pin;   // 인증번호(메일) 또는 관리자가 정한 PIN
+  if (!okCode && !okPin) { C.put('try:' + email, String(tries + 1), 600); return { ok: false, msg: '인증번호(또는 PIN)가 맞지 않습니다.' }; }
+  C.remove('code:' + email); C.remove('try:' + email);
   const token = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();
   db_().getSheetByName('기기').appendRow([hash_(token), email, String(deviceName || '').slice(0, 60), now_(), Utilities.formatDate(new Date(Date.now() + CFG.DEVICE_DAYS * 864e5), 'Asia/Seoul', 'yyyy-MM-dd'), '사용']);
   return { ok: true, token: token, user: { name: u.name, email: email, role: u.role } };
