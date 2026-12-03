@@ -366,7 +366,8 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 @media (max-width: 760px) {
   .dh { gap: 8px; margin-bottom: 10px; } .dh .tt { order: 3; flex: 1 1 100%; min-width: 0; } .dh .btn { min-height: 36px; padding: 0 12px; } .dh .btn.bad { margin-left: auto; }
   .dh .tt .dtitle { font-size: 15.5px; line-height: 1.35; padding-left: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .dtabs { display: grid !important; grid-template-columns: repeat(5, 1fr); width: 100% !important; gap: 2px; padding: 4px !important; overflow: visible !important; }
+  .dtabs { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100% !important; gap: 2px; padding: 4px !important; overflow: visible !important; }
+  svg.chart text { font-size: 17px; } svg.chart .bv, svg.chart text.v { font-size: 17px; }
   .dtabs .tab { padding: 0 2px; min-height: 40px; font-size: 13px; justify-content: center; white-space: nowrap; } .dtabs .lf { display: none; } .dtabs .ls { display: inline; }
   .amt { gap: 6px; } .amt div { padding: 9px 8px; } .amt b { font-size: 14.5px; letter-spacing: -.03em; } .amt span { font-size: 11px; }
 }
@@ -727,7 +728,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     return '<svg class="sp2" viewBox="0 0 84 42" aria-hidden="true"><defs><linearGradient id="sg' + col.slice(1) + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs><polygon points="0,42 ' + ln + ' ' + w + ',42" fill="url(#sg' + col.slice(1) + ')"/><polyline points="' + ln + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
   function barsSVG(m, cnt) {
-    var W = 640, H = 210, L = 44, B = 26, T = 28, mx = Math.max.apply(null, m.map(function (x) { return x.amt; }).concat([1])), bw = (W - L) / m.length, g = ""; if (cnt) mx = Math.max(3, Math.ceil(mx / 3) * 3);
+    var W = 640, H = 210, L = 54, B = 26, T = 28, mx = Math.max.apply(null, m.map(function (x) { return x.amt; }).concat([1])), bw = (W - L) / m.length, g = ""; if (cnt) mx = Math.max(3, Math.ceil(mx / 3) * 3);
     for (var i = 0; i <= 3; i++) { var y = T + (H - T - B) * (1 - i / 3); g += '<line class="gl" x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (cnt ? Math.round(mx * i / 3) : mx <= 1 ? "0" : Math.round(mx * i / 3 / 1e4).toLocaleString("ko-KR") + "만") + "</text>"; }
     m.forEach(function (x, i) { var bh = (H - T - B) * x.amt / mx, bx = L + i * bw + bw * .22; g += '<rect class="bar1' + (i === m.length - 1 ? " cur" : "") + '" x="' + bx + '" y="' + (H - B - bh) + '" width="' + bw * .56 + '" height="' + Math.max(bh, x.amt ? 2 : 0) + '" rx="5"/><text x="' + (bx + bw * .28) + '" y="' + (H - 6) + '" text-anchor="middle">' + x.label + "</text>" + (x.n ? '<text x="' + (bx + bw * .28) + '" y="' + (H - B - bh - 5) + '" text-anchor="middle" style="fill:var(--ink2);font-weight:600">' + x.n + "건</text>" : ""); });
     return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (cnt ? "월별 검토 횟수" : "월별 계약 검토비용") + '">' + g + "</svg>";
