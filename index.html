@@ -612,6 +612,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var eok = function (x) { return (x / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "억원"; };
     return (p.costVat === "별도" ? "입력 " + eok(money(p.totalCost)) + "(VAT 별도) → VAT 포함 " + eok(t) : "총공사비(VAT 포함) " + eok(t)) + " → " + seg + " 구간";
   }
+  function rBase(r) { return r.contractedAt || r.requestedAt || ""; }
   function rrOf(pid) { return list("r").filter(function (r) { return r.pid === pid; }); }
   function stat(p) {
     var c = cfg(), a = amounts(feeOf(p, c), c);
@@ -728,9 +729,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     }).join("") + "</div>";
     h += "\u0002";
     if (rOpen.length) {
-      h += '<div class="card"><h2>재검토 진행 중 <small style="font-weight:500;color:var(--mute)">' + rOpen.length + '건 · 행을 누르면 해당 재검토로 이동합니다</small></h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>사유</th><th>재검토일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
-        rOpen.map(function (r) { var p = get("p", r.pid), due = r.requestedAt ? dueOf(r.requestedAt) : "", dd = due ? dday(due) : null;
-          return '<tr class="go" data-act="openr" data-id="' + r.id + '"><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + (dd ? '<span class="chip ' + dd.k + '">' + dd.t + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
+      h += '<div class="card"><h2>재검토 진행 중 <small style="font-weight:500;color:var(--mute)">' + rOpen.length + '건 · 행을 누르면 해당 재검토로 이동합니다</small></h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>사유</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
+        rOpen.map(function (r) { var p = get("p", r.pid), due = rBase(r) ? dueOf(rBase(r)) : "", dd = due ? dday(due) : null;
+          return '<tr class="go" data-act="openr" data-id="' + r.id + '"><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + (dd ? '<span class="chip ' + dd.k + '">' + dd.t + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
     } else h += '<div class="card empty"><h2>진행 중인 재검토가 없습니다</h2><p>공법변경 등으로 재검토 요청이 오면 재검토 메뉴나 용역 상세의 재검토 탭에서 추가하세요.</p></div>';
     var bp = h.split("\u0001"), bb = bp[1].split("\u0002"), nP = ps.filter(function (x) { return x.k.stage !== "done"; }).length;
     var btab = S.btab === "r" ? "r" : "p";
@@ -901,14 +902,14 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     });
   }
   function rrHTMLForm(r) {
-    var c = cfg(), a = amounts(reFee(r, c), c), due = r.requestedAt ? dueOf(r.requestedAt) : "", un = a.total == null ? null : r.paidAt ? 0 : a.total;
+    var c = cfg(), a = amounts(reFee(r, c), c), due = rBase(r) ? dueOf(rBase(r)) : "", un = a.total == null ? null : r.paidAt ? 0 : a.total;
     var p = get("p", r.pid);
     return '<div class="rr"><div class="ff">' +
       fld("원 용역", '<input type="text" value="' + esc(p ? p.name : "(삭제된 용역)") + '" disabled>', "wide") +
       fld("재검토 사유 (공법변경 내용)", inp("r", r.id, "reason", r.reason), "wide") +
       fld("재검토 구분", selc("r", r.id, "kind", r.kind, ["일반", "취약"])) +
       fld("협의 금액 (공급가액, 비우면 단가 적용)", inp("r", r.id, "feeOverride", r.feeOverride, { t: "money", ph: won(reFee({ kind: r.kind }, c)) })) +
-      fld("재검토일 (접수·계약)", inp("r", r.id, "requestedAt", r.requestedAt, { t: "date" })) +
+      fld("접수일", inp("r", r.id, "requestedAt", r.requestedAt, { t: "date" })) + fld("계약일 (검토기한 기준)", inp("r", r.id, "contractedAt", r.contractedAt, { t: "date" })) +
       fld("검토 완료·제출일", inp("r", r.id, "submittedAt", r.submittedAt, { t: "date" })) +
       fld("계산서 발행일", inp("r", r.id, "invoiceAt", r.invoiceAt, { t: "date" })) +
       fld("입금일", inp("r", r.id, "paidAt", r.paidAt, { t: "date" })) +
@@ -916,7 +917,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       fld("비고", inp("r", r.id, "memo", r.memo), "wide") + "</div>" +
       '<div class="bar" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="togrchk" data-id="' + r.id + '">' + (S.openR === r.id ? "검토의견서 접기" : "검토의견서 체크") + '</button><button type="button" class="btn sm pri" data-act="rconfirm-pdf" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 확인서 PDF</button><span class="note">' + (r.verdict ? "판정 " + esc(r.verdict) + " · " : "") + chkProgress(r) + "/" + GRP.length + ' 항목 체크</span></div>' + (S.openR === r.id ? '<div class="rchk">' + chkBody("r", r) + "</div>" : "") +
       '<div class="amt"><div><span>공급가액</span><b>' + won(a.fee) + '</b></div><div><span>부가세</span><b>' + won(a.vat) + '</b></div><div><span>합계 / 미수금</span><b>' + won(a.total) + (un ? ' / <span style="color:var(--bad)">' + won(un) + "</span>" : "") + "</b></div></div>" +
-      '<p class="basis">' + (due ? "검토기한 " + kdate(due) + " " + (r.submittedAt ? "" : "(" + dday(due).t + ")") : "재검토일을 입력하면 검토기한이 계산됩니다.") + '</p>' +
+      '<p class="basis">' + (due ? "검토기한 " + kdate(due) + " " + (r.submittedAt ? "" : "(" + dday(due).t + ")") : "접수일(또는 계약일)을 입력하면 검토기한이 계산됩니다.") + '</p>' +
       '<div class="bar" style="margin:10px 0 0">' + (S.confirmDel === "r" + r.id ? '<span class="confirm">이 재검토를 삭제할까요?<button type="button" class="btn bad" data-act="delr-yes" data-id="' + r.id + '">삭제</button><button type="button" class="btn" data-act="del-no">취소</button></span>' : '<button type="button" class="btn bad sm" data-act="delr" data-id="' + r.id + '">재검토 삭제</button>') + "</div></div>";
   }
   function rereviewHTML() {
@@ -925,9 +926,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var h = '<div class="bar"><select id="s-newr" style="max-width:360px"><option value="">원 용역 선택…</option>' + ps.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name || "용역명 없음") + "</option>"; }).join("") +
       '</select><button type="button" class="btn pri" data-act="newr-tab">재검토 추가</button><span class="sp"></span><span class="note">' + rs.length + "건 · 재검토비용(공급가액) " + won(tot) + "원 · 미수금 " + won(unp) + "원</span></div>";
     if (!rs.length) return h + '<div class="card empty"><h2>재검토 건이 없습니다</h2><p>공법변경 등으로 재검토 요청이 오면 원 용역을 골라 추가하세요. 원 용역의 재검토 횟수와 누계 비용에 자동으로 반영됩니다.</p></div>';
-    h += '<div class="tw"><table class="t"><thead><tr><th>No</th><th>원 용역명</th><th>재검토 사유</th><th>구분</th><th>재검토일</th><th>검토기한</th><th>제출일</th><th>재검토비용<br>(공급가액)</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>비고</th></tr></thead><tbody>' +
-      rs.map(function (r, i) { var a = amounts(reFee(r, c), c), p = get("p", r.pid), due = r.requestedAt ? dueOf(r.requestedAt) : "";
-        return '<tr class="go" data-act="selr" data-id="' + r.id + '"' + (S.selR === r.id ? ' style="background:var(--accent-bg)"' : "") + '><td class="c">' + (rs.length - i) + '</td><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + esc(r.kind) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + sd(r.submittedAt) +
+    h += '<div class="tw"><table class="t"><thead><tr><th>No</th><th>원 용역명</th><th>재검토 사유</th><th>구분</th><th>접수일</th><th>계약일</th><th>검토기한</th><th>제출일</th><th>재검토비용<br>(공급가액)</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>비고</th></tr></thead><tbody>' +
+      rs.map(function (r, i) { var a = amounts(reFee(r, c), c), p = get("p", r.pid), due = rBase(r) ? dueOf(rBase(r)) : "";
+        return '<tr class="go" data-act="selr" data-id="' + r.id + '"' + (S.selR === r.id ? ' style="background:var(--accent-bg)"' : "") + '><td class="c">' + (rs.length - i) + '</td><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + esc(r.kind) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(r.contractedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + sd(r.submittedAt) +
           '</td><td class="r">' + won(a.fee) + '</td><td class="r">' + won(a.total) + '</td><td class="c">' + sd(r.invoiceAt) + '</td><td class="c">' + sd(r.paidAt) + '</td><td class="c">' + (a.fee == null ? "" : r.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="r">' + won(a.total == null ? null : r.paidAt ? 0 : a.total) + '</td><td class="w">' + esc(r.memo) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     var sel = S.selR && get("r", S.selR); if (sel) h += '<div style="margin-top:12px">' + rrHTMLForm(sel) + "</div>";
     return h;
