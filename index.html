@@ -357,8 +357,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .pgb[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; } .pgb:disabled { opacity: .4; cursor: default; }
 .t th { background: var(--surface2); border-bottom: 2px solid var(--line); }
 @media (max-width: 760px) { .otabs { margin-bottom: 10px; } .ot .otx { width: 36px; height: 36px; font-size: 20px; } .filters { padding: 12px; gap: 8px 12px; } .ft-i { flex: 1 1 100%; display: flex; } .ft-i > span { width: 64px; flex: none; } .ft-i input, .ft-i select { flex: 1; min-width: 0; width: 100%; } .filters .btn { flex: 1; } .pgb { min-width: 40px; height: 40px; } }
+.sit .sia { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; } .sit .sia span { font-size: 11.5px; color: var(--mute); white-space: nowrap; } .sit .sia input { flex: 1; min-width: 0; }
 .supit { margin-top: 10px; border-top: 1px dashed var(--line); } .sit { display: grid; grid-template-columns: 26px 92px 190px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; } .sit .no { font-size: 12px; color: var(--mute); text-align: right; }
-@media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .btn { grid-column: 2 / 4; } }
+@media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .sia { grid-column: 2 / 4; flex-direction: column; align-items: stretch; gap: 3px; } .sit .sia input[type=text] { grid-column: auto; } .sit .btn { grid-column: 2 / 4; } }
 .pp.sq { width: 612px; font-family: "굴림체","GulimChe","굴림","Gulim","Noto Sans KR","맑은 고딕",monospace; font-size: 13px; line-height: 1.5; color: #000; } .pp.sq b { font-weight: 700; }
 .sq-co { text-align: center; font-family: "굴림체","GulimChe","굴림","Gulim","Noto Sans KR","맑은 고딕",monospace; font-size: 24px; font-weight: 700; letter-spacing: .06em; margin-top: 6px; } .sq-ad { text-align: center; font-size: 10.5px; margin: 5px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
 .sq-mt { border-bottom: 1px solid #000; padding-bottom: 8px; margin-bottom: 14px; font-size: 14px; } .sq-mt > div { margin: 3px 0; } .sq-mt span { display: inline-block; width: 78px; font-weight: 700; } .sq-mt b { font-size: 15.5px; }
@@ -790,11 +791,12 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   function supItems(x) { return Object.keys(x.it || {}).sort().map(function (k) { var o = x.it[k]; o.id = k; return o; }).filter(function (o) { return !o.del; }); }
   function supGroups(sec) { return sec === "총괄" ? SEC[0].groups.map(function (g) { return g.title; }) : sec === "공종별" ? SEC[1].groups.map(function (g) { return g.title; }) : []; }
   function supItemsHTML(p, x) {
-    var its = supItems(x), h = '<div class="supit"><div class="bar" style="margin:12px 0 6px"><b style="font-size:13px">보완요청서 항목</b><span class="note">보완요청서 PDF 양식에 번호가 붙어 들어갑니다</span></div>';
+    var its = supItems(x), h = '<div class="supit"><div class="bar" style="margin:12px 0 6px"><b style="font-size:13px">보완요청서 항목</b><span class="note">보완요청서 PDF 양식에 번호가 붙어 들어갑니다</span><span class="sp"></span><span class="chip ' + (its.length && its.every(function (o) { return String(o.a || "").trim(); }) ? "ok" : "warn") + '">시공사 회신 ' + its.filter(function (o) { return String(o.a || "").trim(); }).length + "/" + its.length + '</span></div>';
     h += its.map(function (o, i) {
       var g = supGroups(o.sec), pre = "sup." + x.id + ".it." + o.id + ".";
       return '<div class="sit"><span class="no">' + (i + 1) + ')</span>' + selc("p", p.id, pre + "sec", o.sec, ["총괄", "공종별", "기타"]) + (g.length ? selc("p", p.id, pre + "g", o.g, g) : '<span class="note">기타요청서류</span>') +
-        inp("p", p.id, pre + "t", o.t, { ph: "보완 요청 내용 (예: 공사개요에 감리자 내용 기입)" }) + '<button type="button" class="btn sm bad" data-act="sit-del" data-sid="' + x.id + '" data-id="' + o.id + '" aria-label="항목 삭제">삭제</button></div>';
+        inp("p", p.id, pre + "t", o.t, { ph: "보완 요청 내용 (예: 공사개요에 감리자 내용 기입)" }) + '<button type="button" class="btn sm bad" data-act="sit-del" data-sid="' + x.id + '" data-id="' + o.id + '" aria-label="항목 삭제">삭제</button>' +
+        '<div class="sia"><span>시공사 보완 내용</span>' + inp("p", p.id, pre + "a", o.a, { ph: "시공사에서 받은 보완 내용을 입력 (예: 감리자 ○○○ 기입 완료, 가설울타리 설치계획도 첨부)" }) + '</div></div>';
     }).join("");
     return h + '<div class="bar" style="margin:8px 0 0"><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="총괄">+ 총괄 항목</button><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="공종별">+ 공종별 항목</button><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="기타">+ 기타 서류</button><span class="sp"></span><button type="button" class="btn sm pri" data-act="sup-pdf" data-sid="' + x.id + '"' + (S.gen ? " disabled" : "") + '>보완요청서 PDF</button></div></div>';
   }
