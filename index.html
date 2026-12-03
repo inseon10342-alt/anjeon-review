@@ -235,11 +235,128 @@ textarea { min-height: 70px; resize: vertical; }
 .cv-st { left: 0; right: 0; top: 53px; text-align: center; line-height: 33px; font-size: 16.5px; } .cv-at { left: 18px; top: 214px; font-size: 16px; } .cv-dt { right: 49px; top: 288px; font-size: 16px; }
 .cv-sg { left: 36px; top: 328px; right: 0; display: flex; gap: 0; text-align: left; line-height: 1.15; font-size: 16px; } .cv-sg > span:first-child { width: 183px; padding-top: 4px; } .cv-sg > span:last-child { position: relative; }
 .cv-to { right: 16px; top: 420px; font-weight: 700; font-size: 17px; }
+/* ===== 업무 시스템 스타일 (사이드 메뉴 · 카드 · 요약 타일) ===== */
+:root { --bg: #F2F4F8; --line: #E3E7EE; --line2: #ECEFF4; --surface2: #F7F8FB; --accent: #2150E0; --accent-bg: #E9EFFE; --nav: #0E1A33; --nav2: #16264A; --sh1: 0 1px 2px rgba(16,24,40,.05); --sh2: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.05); --r: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0A0F17; --line: #243044; --line2: #1D2736; --surface2: #18202C; --accent: #7EA3FF; --accent-bg: #1B2A4D; --sh1: none; --sh2: none; } }
+:root[data-theme="dark"] { --bg: #0A0F17; --line: #243044; --line2: #1D2736; --surface2: #18202C; --accent: #7EA3FF; --accent-bg: #1B2A4D; --sh1: none; --sh2: none; }
+body { padding-block: 0 64px; }
+.side { background: var(--surface); color: var(--ink); border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px; }
+.brand .lg { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #4C7CFF, #2150E0); display: grid; place-items: center; flex: none; box-shadow: 0 4px 12px rgba(33,80,224,.45); }
+.brand .lg svg { width: 21px; height: 21px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand b { display: block; font-size: 15px; letter-spacing: -.01em; line-height: 1.25; }
+.brand span { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; }
+.tabs { margin: 0; border: 0; gap: 2px; }
+.tab { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 10px; color: var(--ink2); font-weight: 500; font-size: 14px; padding: 0 14px; min-height: 44px; text-align: left; }
+.tab svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab:hover { background: var(--surface2); color: var(--ink); }
+.tab[aria-current="true"] { background: var(--accent-bg); color: var(--accent); font-weight: 700; border: 0; }
+.top { align-items: center; margin: 0 0 18px; padding: 22px 0 0; }
+.top h1 { font-size: 24px; letter-spacing: -.02em; }
+#sync { display: inline-flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; box-shadow: var(--sh1); }
+#sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+#sync.bad::before { background: var(--bad); }
+@media (min-width: 1024px) {
+  .side { position: fixed; inset: 0 auto 0 0; width: 236px; display: flex; flex-direction: column; z-index: 20; }
+  .side .tabs { flex-direction: column; padding: 4px 12px; overflow: visible; }
+  body { padding-left: 236px; padding-right: 0; }
+  .wrap { padding: 0 36px; max-width: 1560px; margin: 0; }
+}
+@media (max-width: 1023px) {
+  body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .side { background: none; }
+  .brand { display: none; }
+  .side .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: space-around; gap: 0; overflow: visible; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.94); border-top: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .tab { flex: 1; flex-direction: column; gap: 3px; justify-content: center; padding: 6px 2px; min-height: 52px; font-size: 11px; color: var(--mute); text-align: center; border-radius: 12px; }
+  .tab:hover { background: none; color: var(--ink2); }
+  .tab[aria-current="true"] { background: var(--accent-bg); color: var(--accent); box-shadow: none; }
+  .top h1 { font-size: 21px; }
+  .top { padding-top: 14px; }
+}
+@media (prefers-color-scheme: dark) { @media (max-width: 1023px) { :root:not([data-theme="light"]) .side .tabs { background: rgba(21,28,38,.94); } } }
+.card { border-radius: var(--r); box-shadow: var(--sh2); border-color: var(--line); padding: 20px; }
+.card > h2 { font-size: 16px; margin-bottom: 14px; letter-spacing: -.01em; }
+.btn { border-radius: 10px; min-height: 36px; padding: 7px 14px; font-weight: 500; box-shadow: var(--sh1); transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--surface2); border-color: #C5CCD9; }
+.btn.pri { box-shadow: 0 2px 8px rgba(33,80,224,.3); } .btn.pri:hover { background: #1A43C2; }
+.btn.sm { min-height: 30px; border-radius: 8px; }
+input[type="text"], input[type="date"], select, textarea { border-radius: 10px; min-height: 40px; padding: 8px 12px; background: var(--surface); }
+input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.fld > span { font-weight: 600; color: var(--ink2); }
+.tiles { gap: 14px; margin-bottom: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tile { position: relative; border-radius: var(--r); padding: 16px 18px 14px 22px; box-shadow: var(--sh2); border-color: var(--line); overflow: hidden; }
+.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent); }
+.tile.bad::before { background: var(--bad); } .tile.ok::before { background: var(--ok); }
+.tile .l { font-weight: 600; } .tile .v { font-size: 28px; margin: 2px 0; }
+.tile.bad { background: var(--surface); border-color: var(--line); } .tile.ok { background: var(--surface); border-color: var(--line); }
+.cols { gap: 16px; }
+.col { background: transparent; border: 0; padding: 0; gap: 10px; }
+.col-h { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--sh1); position: relative; }
+.col-h h2, .col-h h3 { font-size: 14px; }
+.col-h span { background: var(--accent-bg); color: var(--accent); border-radius: 999px; padding: 1px 9px; font-weight: 700; font-size: 12px; }
+.pc { border-radius: 12px; padding: 13px 15px; box-shadow: var(--sh2); border-color: var(--line); transition: transform .15s, border-color .15s; }
+.pc:hover { transform: translateY(-1px); }
+.pn { font-size: 15px; }
+.chip { padding: 2px 10px; font-size: 11.5px; font-weight: 600; }
+.tw { border-radius: var(--r); box-shadow: var(--sh2); border-color: var(--line); }
+.t th { background: var(--surface2); color: var(--ink2); font-size: 12px; font-weight: 700; padding: 11px 10px; }
+.t td { padding: 11px 10px; }
+.t tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface2) 60%, transparent); }
+.t tfoot td { border-top: 2px solid var(--line); }
+.next { border-radius: var(--r); padding: 16px 20px; box-shadow: var(--sh2); }
+.dh { gap: 10px; margin-bottom: 14px; }
+.dh .tt input.big { font-size: 20px; font-weight: 700; letter-spacing: -.02em; border-color: transparent; background: transparent; padding-left: 4px; }
+.dh .tt input.big:hover, .dh .tt input.big:focus { background: var(--surface); border-color: var(--line); }
+.dtabs { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 5px; gap: 4px; box-shadow: var(--sh1); margin: 4px 0 16px; width: fit-content; max-width: 100%; }
+.dtabs .tab { color: var(--ink2); min-height: 38px; padding: 0 16px; border-radius: 9px; font-size: 13.5px; flex: none; flex-direction: row; box-shadow: none; }
+.dtabs .tab:hover { background: var(--surface2); color: var(--ink); }
+.dtabs .tab[aria-current="true"] { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(33,80,224,.3); font-weight: 600; }
+@media (max-width: 1023px) { .side .dtabs, .dtabs { position: static; background: var(--surface); backdrop-filter: none; border: 1px solid var(--line); padding: 5px; overflow-x: auto; justify-content: flex-start; } }
+.st { padding: 12px 0; }
+.dot { width: 22px; height: 22px; }
+.seg { border-radius: 10px; box-shadow: var(--sh1); }
+.sb { min-height: 36px; padding: 6px 14px; }
+.crow { padding: 12px 0; }
+.rr { border-radius: 12px; background: var(--surface2); }
+.amt div { border-radius: 10px; padding: 11px 13px; } .amt b { font-size: 17px; }
+.dlg { border-radius: 16px; padding: 20px; }
+.savebar { align-items: center; }
+
+.tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 10px; }
+.tile .l, .tile .v, .tile .s { grid-column: 1; } .tile .sp2 { grid-column: 2; grid-row: 1 / 4; align-self: center; width: 84px; height: 42px; }
+.tile::before { display: none; }
+.tile { padding: 16px 18px; } .tile .l { color: var(--ink2); font-weight: 500; }
+.tile.bad .v { color: var(--bad); } .tile.ok .v { color: var(--ok); }
+.dash { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 860px) { .dash { grid-template-columns: minmax(0, 1fr); } }
+.dash .card { padding: 18px 20px; } .dash h2 { font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; } .dash h2 small { font-size: 12px; font-weight: 500; color: var(--mute); }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { font: 11px var(--font); fill: var(--mute); } .chart .gl { stroke: var(--line2); } .chart .bar1 { fill: var(--accent); } .chart .bar1.cur { fill: #FF8A3D; }
+.donut { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; } .donut svg { width: 150px; height: 150px; flex: none; }
+.legend { display: flex; flex-direction: column; gap: 8px; font-size: 13px; flex: 1; min-width: 130px; } .legend div { display: flex; align-items: center; gap: 8px; } .legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; } .legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.col-h { border-top: 3px solid var(--cc, var(--accent)); }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile { padding: 12px 14px; display: block; } .tile .v { font-size: 24px; } .tile .sp2 { display: none; } .dash .card { padding: 16px; } .dash h2 { flex-direction: column; align-items: flex-start; gap: 2px; } .col-h { border-radius: 10px; } }
 .pp.op, .pp.cvp { margin-left: 6px; } .pp.op { width: 598px; } .pp.cvp { width: 602px; margin-left: 0; }
 .pp.op h1 { margin: 10px 0 10px; font-size: 20px; } .pp.op h2 { margin: 0 0 6px; font-size: 15.5px; } .pp.op > h2:first-child { margin-top: 13px; }
 .pp.op .th .c1, .pp.op .r .c1 { width: 173px; } .pp.op .th .c2, .pp.op .r .c2 { width: 248px; } .pp.op .th .c3, .pp.op .r .c3 { width: 104px; } .pp.op .th > div { padding: 7px 0; letter-spacing: .3em; text-indent: .3em; font-size: 13px; }
 .pp.op .th .c3 { letter-spacing: .1em; text-indent: .1em; } .pp.op .th { background: #f2f2f2; border-bottom: 1px solid var(--paper-line); } .pp.op .r .c1 { padding-left: 8px; justify-content: flex-start; text-align: left; } .pp.op .r .c2 { font-size: 12.5px; line-height: 17.5px; padding: 4px 4px 4px 7px; letter-spacing: .04em; } .pp.op .li .d { width: 14px; } .pp.op .li .t { white-space: nowrap; }
 .pp.op .r .c4 { font-size: 12px; } .pp.op .r { min-height: 0; border-bottom-width: 1px; }
+
+.otabs { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; margin: 0 0 14px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.otabs::-webkit-scrollbar { display: none; }
+.ot { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 220px; background: var(--surface2); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 0 4px 0 12px; min-height: 38px; color: var(--ink2); font-size: 13px; margin-bottom: -1px; }
+button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ot.on { background: var(--surface); color: var(--ink); font-weight: 600; border-top: 2px solid var(--accent); }
+.ot .otn { border: 0; background: none; padding: 0; min-height: 36px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font: inherit; }
+.ot .otx { border: 0; background: none; width: 26px; height: 26px; border-radius: 6px; font-size: 16px; line-height: 1; color: var(--mute); } .ot .otx:hover { background: var(--line2); color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 18px; margin-bottom: 14px; box-shadow: var(--sh1); }
+.filters .sp { flex: 1; } .ft-i { display: inline-flex; align-items: center; gap: 8px; } .ft-i > span { font-size: 13px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.ft-i input, .ft-i select { width: auto; min-width: 150px; }
+.pager { display: flex; align-items: center; gap: 6px; padding: 12px 4px 0; }
+.pgb { min-width: 34px; height: 34px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; font-size: 13px; color: var(--ink2); }
+.pgb[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; } .pgb:disabled { opacity: .4; cursor: default; }
+.t th { background: var(--surface2); border-bottom: 2px solid var(--line); }
+@media (max-width: 760px) { .otabs { margin-bottom: 10px; } .ot .otx { width: 36px; height: 36px; font-size: 20px; } .filters { padding: 12px; gap: 8px 12px; } .ft-i { flex: 1 1 100%; display: flex; } .ft-i > span { width: 64px; flex: none; } .ft-i input, .ft-i select { flex: 1; min-width: 0; width: 100%; } .filters .btn { flex: 1; } .pgb { min-width: 40px; height: 40px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 760px) {
   .btn { min-height: 40px; } .btn.sm { min-height: 40px; padding: 6px 12px; } .lnk { min-height: 36px; padding: 8px 6px; }
@@ -283,6 +400,7 @@ textarea { min-height: 70px; resize: vertical; }
 <aside class="side"><div class="brand"><div class="lg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M8.5 12l2.4 2.4L15.5 9.8"/></svg></div><div><b>안전관리계획서<br>검토 관리</b><span>계약 · 검토 · 확인서</span></div></div><nav class="tabs" id="tabs" aria-label="메뉴"></nav></aside>
 <div class="wrap">
   <header class="top"><h1 id="pt">진행현황</h1><div id="sync" role="status" aria-live="polite">저장소에 연결하는 중…</div></header>
+  <div class="otabs" id="otabs"></div>
   <main id="view"></main>
 </div>
 <div id="dlg"></div>
@@ -378,7 +496,7 @@ textarea { min-height: 70px; resize: vertical; }
 
   /* ============ 상태·저장 ============ */
   var S = { db: null, loading: true, slow: false, noStore: false, err: "", toast: "", docs: { p: new Map(), r: new Map(), c: new Map(), g: new Map() }, ready: {},
-    view: "board", back: "board", sel: null, selR: null, selC: null, q: "", yr: "all", pay: "all", showDone: false, confirmDel: null, openChk: false, openR: null, dtab: "a", pdf: null, gen: "", copy: null };
+    view: "board", back: "board", openP: [], page: 1, sel: null, selR: null, selC: null, q: "", yr: "all", pay: "all", showDone: false, confirmDel: null, openChk: false, openR: null, dtab: "a", pdf: null, gen: "", copy: null };
   var OV = {}, DIRTY = {}, TIMERS = {}, QUEUES = new Map(), CREATED = new Set(), PEND = false, COMP = false;
 
   function get(col, id) {
@@ -527,6 +645,7 @@ textarea { min-height: 70px; resize: vertical; }
 
   function tabsHTML() {
     $("#tabs").innerHTML = TABS.map(function (t) { return '<button type="button" class="tab" data-act="tab" data-v="' + t[0] + '" aria-current="' + (S.view === t[0] || (S.view === "detail" && S.back === t[0])) + '">' + (ICON[t[0]] || "") + "<span>" + t[1] + "</span></button>"; }).join("");
+    $("#otabs").innerHTML = otabsHTML();
     $("#pt").textContent = S.view === "detail" ? "용역 상세" : (TABS.filter(function (t) { return t[0] === S.view; })[0] || ["", "진행현황"])[1];
   }
   function emptyHTML(msg) { return '<div class="card empty"><h2>' + msg[0] + "</h2><p>" + msg[1] + '</p><button type="button" class="btn pri" data-act="newp">새 용역 등록</button></div>'; }
@@ -596,6 +715,12 @@ textarea { min-height: 70px; resize: vertical; }
   }
 
   /* ---- 계약관리대장 ---- */
+  function pagerHTML(pages, total) {
+    var cur = S.page, lo = Math.max(1, Math.min(cur - 2, pages - 4)), hi = Math.min(pages, lo + 4), h = '<div class="pager"><span class="note">총 ' + total + '건 · ' + cur + ' / ' + pages + ' 쪽</span><span class="sp"></span>';
+    h += '<button type="button" class="pgb" data-act="pg" data-p="' + Math.max(1, cur - 1) + '"' + (cur === 1 ? " disabled" : "") + ' aria-label="이전">‹</button>';
+    for (var i = lo; i <= hi; i++) h += '<button type="button" class="pgb" data-act="pg" data-p="' + i + '" aria-current="' + (i === cur) + '">' + i + "</button>";
+    return h + '<button type="button" class="pgb" data-act="pg" data-p="' + Math.min(pages, cur + 1) + '"' + (cur === pages ? " disabled" : "") + ' aria-label="다음">›</button></div>';
+  }
   function ledgerHTML() {
     var rows = ledgerRows(), pre = list("p").filter(function (p) { return !p.contractedAt; }).length;
     var years = {}; rows.forEach(function (p) { years[p.contractedAt.slice(0, 4)] = 1; });
@@ -604,21 +729,25 @@ textarea { min-height: 70px; resize: vertical; }
       if (S.pay === "un" && p.paidAt) return false;
       if (q && normName(p.name + p.client).indexOf(q) < 0) return false; return true; });
     var c = cfg(), tf = 0, tv = 0, tt = 0, tm = 0, trc = 0, trf = 0;
-    var body = view.map(function (p) {
+    var PER = 15, pages = Math.max(1, Math.ceil(view.length / PER)); if (S.page > pages) S.page = pages; if (S.page < 1) S.page = 1;
+    view.forEach(function (p) {
       var a = amounts(feeOf(p, c), c), rs = rrOf(p.id), rsum = rs.reduce(function (s, r) { return s + (reFee(r, c) || 0); }, 0), un = a.total == null ? null : p.paidAt ? 0 : a.total;
       if (a.fee != null) { tf += a.fee; tv += a.vat; tt += a.total; } tm += un || 0; trc += rs.length; trf += rsum;
+    });
+    var body = view.slice((S.page - 1) * PER, S.page * PER).map(function (p) {
+      var a = amounts(feeOf(p, c), c), rs = rrOf(p.id), rsum = rs.reduce(function (s, r) { return s + (reFee(r, c) || 0); }, 0), un = a.total == null ? null : p.paidAt ? 0 : a.total;
       return '<tr class="go" data-act="open" data-id="' + p.id + '" data-back="ledger"><td class="c">' + p.no + '</td><td class="w">' + esc(p.name) + '</td><td>' + esc(p.client) + '</td><td class="c">' + esc(p.kind) + '</td><td class="c">' + sd(p.contractedAt) + '</td><td class="c">' + sd(p.confirmSentAt) +
         '</td><td class="r">' + won(a.fee) + '</td><td class="r">' + won(a.vat) + '</td><td class="r">' + won(a.total) + '</td><td class="c">' + sd(p.invoiceAt) + '</td><td class="c">' + sd(p.paidAt) + '</td><td class="c">' +
         (a.fee == null ? "" : p.paidAt ? '<span class="chip ok">입금완료</span>' : '<span class="chip warn">미입금</span>') + '</td><td class="r">' + won(un) + '</td><td class="r">' + won(p.cum) + '</td><td class="c">' + (p.cnt == null ? "" : p.cnt) +
         '</td><td class="c">' + rs.length + '</td><td class="r">' + won(rsum) + '</td><td class="w">' + esc(p.memo) + "</td></tr>";
     }).join("");
-    return '<div class="bar"><input type="text" id="s-q" data-s="q" placeholder="용역명·거래처 검색" value="' + esc(S.q) + '" style="max-width:240px">' +
-      '<select id="s-yr" data-s="yr" style="width:auto"><option value="all">전체 연도</option>' + Object.keys(years).sort().map(function (y) { return '<option value="' + y + '"' + (S.yr === y ? " selected" : "") + ">" + y + "년</option>"; }).join("") + "</select>" +
-      '<select id="s-pay" data-s="pay" style="width:auto"><option value="all">입금 전체</option><option value="un"' + (S.pay === "un" ? " selected" : "") + ">미입금만</option></select>" +
-      '<span class="sp"></span><button type="button" class="btn" data-act="csv">CSV로 저장</button><button type="button" class="btn pri" data-act="newp">새 용역 등록</button></div>' +
+    return '<div class="filters"><label class="ft-i"><span>검색</span><input type="text" id="s-q" data-s="q" placeholder="용역명·거래처" value="' + esc(S.q) + '"></label>' +
+      '<label class="ft-i"><span>계약연도</span><select id="s-yr" data-s="yr"><option value="all">전체</option>' + Object.keys(years).sort().map(function (y) { return '<option value="' + y + '"' + (S.yr === y ? " selected" : "") + ">" + y + "년</option>"; }).join("") + "</select></label>" +
+      '<label class="ft-i"><span>입금</span><select id="s-pay" data-s="pay"><option value="all">전체</option><option value="un"' + (S.pay === "un" ? " selected" : "") + ">미입금만</option></select></label>" +
+      '<span class="sp"></span><button type="button" class="btn" data-act="csv">CSV 저장</button><button type="button" class="btn pri" data-act="newp">+ 새 용역 등록</button></div>' +
       (pre ? '<p class="note" style="margin-bottom:8px">계약 전(견적 단계) ' + pre + "건은 계약일을 입력하면 대장에 들어옵니다.</p>" : "") +
       (rows.length ? '<div class="tw"><table class="t"><thead><tr><th>No</th><th>용역명</th><th>거래처명</th><th>검토구분</th><th>계약일</th><th>제출일</th><th>검토비용<br>(공급가액)</th><th>부가세</th><th>합계금액</th><th>계산서<br>발행일</th><th>입금일</th><th>입금여부</th><th>미수금</th><th>누계<br>검토비용</th><th>누계<br>건수</th><th>재검토<br>횟수</th><th>재검토<br>누계비용</th><th>비고</th></tr></thead><tbody>' + body +
-        '</tbody><tfoot><tr><td></td><td colspan="5">합계 (' + view.length + '건)</td><td class="r">' + won(tf) + '</td><td class="r">' + won(tv) + '</td><td class="r">' + won(tt) + '</td><td colspan="3"></td><td class="r">' + won(tm) + '</td><td colspan="2"></td><td class="c">' + trc + '</td><td class="r">' + won(trf) + '</td><td></td></tr></tfoot></table></div>'
+        '</tbody><tfoot><tr><td></td><td colspan="5">합계 (' + view.length + '건)</td><td class="r">' + won(tf) + '</td><td class="r">' + won(tv) + '</td><td class="r">' + won(tt) + '</td><td colspan="3"></td><td class="r">' + won(tm) + '</td><td colspan="2"></td><td class="c">' + trc + '</td><td class="r">' + won(trf) + '</td><td></td></tr></tfoot></table></div>' + pagerHTML(pages, view.length) + ''
         : '<div class="card empty"><h2>계약된 용역이 없습니다</h2><p>용역 상세에서 계약일을 입력하면 자동으로 대장에 올라옵니다.</p></div>');
   }
 
@@ -824,6 +953,14 @@ textarea { min-height: 70px; resize: vertical; }
     return ({ board: boardHTML, ledger: ledgerHTML, rereview: rereviewHTML, clients: clientsHTML, settings: settingsHTML }[S.view] || boardHTML)();
   }
   function busy() { var a = document.activeElement; return COMP || !!(a && a.matches && a.matches("#view input, #view textarea, #view select")); }
+  function otabsHTML() {
+    S.openP = S.openP.filter(function (id) { return get("p", id); });
+    var det = S.view === "detail", home = det ? (S.back || "board") : S.view, nm = (TABS.filter(function (t) { return t[0] === home; })[0] || ["", "진행현황"])[1];
+    return '<button type="button" class="ot' + (!det ? " on" : "") + '" data-act="ohome">' + (ICON[home] || ICON.board) + "<span>" + esc(nm) + "</span></button>" + S.openP.map(function (id) {
+      var p = get("p", id), on = det && S.sel === id;
+      return '<span class="ot' + (on ? " on" : "") + '"><button type="button" class="otn" data-act="otab" data-id="' + id + '">' + esc(p.name || "새 용역") + '</button><button type="button" class="otx" data-act="oclose" data-id="' + id + '" aria-label="탭 닫기">×</button></span>';
+    }).join("");
+  }
   function render() {
     PEND = false; var el = $("#view"), a = document.activeElement, keep = null;
     if (a && a.id && el.contains(a)) keep = { id: a.id, s: a.selectionStart, e: a.selectionEnd };
@@ -958,7 +1095,7 @@ textarea { min-height: 70px; resize: vertical; }
   }
   async function pdfFromPages(inner, name, title) {
     var host = $("#paperHost"), n = inner.length;
-    host.innerHTML = inner.map(function (h, i) { return '<section class="pg" id="pg' + i + '">' + h + "</section>"; }).join("");
+    host.innerHTML = inner.map(function (h, i) { return '<section class="pgb" id="pg' + i + '">' + h + "</section>"; }).join("");
     var urls = await rasterize(n), pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
     urls.forEach(function (u, i) { if (i) pdf.addPage(); pdf.addImage(u, "JPEG", 0, 0, 210, 297, undefined, "FAST"); });
     pdf.setProperties({ title: title });
@@ -1021,13 +1158,17 @@ textarea { min-height: 70px; resize: vertical; }
   /* ============ 동작 ============ */
   async function act(b) {
     var a = b.dataset.act, id = b.dataset.id;
-    if (a === "tab") return go(b.dataset.v);
+    if (a === "tab") { S.page = 1; return go(b.dataset.v); }
+    if (a === "pg") { S.page = +b.dataset.p || 1; render(); return window.scrollTo(0, 0); }
+    if (a === "otab") { S.sel = id; S.view = "detail"; S.dtab = S.dtab || "a"; render(); return window.scrollTo(0, 0); }
+    if (a === "oclose") { S.openP = S.openP.filter(function (x) { return x !== id; }); if (S.view === "detail" && S.sel === id) { S.view = S.back || "board"; S.sel = null; } return render(); }
+    if (a === "ohome") { S.sel = null; return go(S.back || "board"); }
     if (a === "dtab") { S.dtab = b.dataset.v; if (S.dtab === "c") S.openChk = true; render(); return window.scrollTo(0, 0); }
-    if (a === "open") { S.sel = id; S.dtab = "a"; S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
+    if (a === "open") { S.sel = id; S.dtab = "a"; if (S.openP.indexOf(id) < 0) S.openP.push(id); if (S.openP.length > 8) S.openP.shift(); S.back = b.dataset.back || S.view; S.view = "detail"; S.confirmDel = null; render(); return window.scrollTo(0, 0); }
     if (a === "back") return go(S.back || "board");
     if (a === "newp") {
       var nid = await create("p", { name: "", client: "", site: "", kind: "총괄", totalCost: "", feeOverride: "", requestFrom: "시공사", requestVia: "전화", contact: "", memo: "", requestedAt: today(), chk: {} });
-      S.sel = nid; S.dtab = "a"; S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var f = $("#" + idf("p", nid, "name")); if (f) f.focus(); return;
+      S.sel = nid; S.dtab = "a"; if (S.openP.indexOf(nid) < 0) S.openP.push(nid); S.back = S.view === "detail" ? S.back : S.view; S.view = "detail"; render(); window.scrollTo(0, 0); var f = $("#" + idf("p", nid, "name")); if (f) f.focus(); return;
     }
     if (a === "delp") { S.confirmDel = "p" + id; return render(); }
     if (a === "del-no") { S.confirmDel = null; return render(); }
@@ -1100,7 +1241,7 @@ textarea { min-height: 70px; resize: vertical; }
   }
   document.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.dataset && t.dataset.s === "q") { S.q = t.value; return render(); }
+    if (t.dataset && t.dataset.s === "q") { S.q = t.value; S.page = 1; return render(); }
     if (!t.dataset || !t.dataset.c || t.dataset.t === "date" || t.dataset.t === "sel") return;
     var id = t.dataset.id; edit(t.dataset.c, id, setPath({}, t.dataset.f, fieldVal(t)), 600);
   });
@@ -1116,7 +1257,7 @@ textarea { min-height: 70px; resize: vertical; }
     var t = e.target; if (!t.dataset) return;
     if (t.id === "seal-f") { var sfl = t.files && t.files[0]; var keep = sfl; t.value = ""; if (keep) sealFile(keep); return; }
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
-    if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; return render(); }
+    if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; S.page = 1; return render(); }
     if (!t.dataset.c) return;
     edit(t.dataset.c, t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 0);
     if (t.dataset.t === "date" || t.dataset.t === "sel") render(); else { PEND = true; settle(); }
