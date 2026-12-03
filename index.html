@@ -920,7 +920,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<div class="bar" style="margin:10px 0 0">' + (S.confirmDel === "r" + r.id ? '<span class="confirm">이 재검토를 삭제할까요?<button type="button" class="btn bad" data-act="delr-yes" data-id="' + r.id + '">삭제</button><button type="button" class="btn" data-act="del-no">취소</button></span>' : '<button type="button" class="btn bad sm" data-act="delr" data-id="' + r.id + '">재검토 삭제</button>') + "</div></div>";
   }
   function rereviewHTML() {
-    var rs = list("r").sort(function (a, b) { return (b.requestedAt || "").localeCompare(a.requestedAt || ""); }), c = cfg(), ps = list("p");
+    var rs = list("r").sort(function (a, b) { return (b.requestedAt || "").localeCompare(a.requestedAt || "") || ((b.createdAt || 0) - (a.createdAt || 0)); }), c = cfg(), ps = list("p");
     var tot = 0, unp = 0; rs.forEach(function (r) { var a = amounts(reFee(r, c), c); tot += a.fee || 0; if (!r.paidAt) unp += a.total || 0; });
     var h = '<div class="bar"><select id="s-newr" style="max-width:360px"><option value="">원 용역 선택…</option>' + ps.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name || "용역명 없음") + "</option>"; }).join("") +
       '</select><button type="button" class="btn pri" data-act="newr-tab">재검토 추가</button><span class="sp"></span><span class="note">' + rs.length + "건 · 재검토비용(공급가액) " + won(tot) + "원 · 미수금 " + won(unp) + "원</span></div>";
@@ -1061,7 +1061,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     colR += h; h = "";
 
     h += '<section class="card o6"><div class="bar" style="margin:0"><h2>재검토 (공법변경)</h2><span class="note">' + k.res.length + '회 · 재검토비용 ' + won(k.res.reduce(function (a, r) { return a + (reFee(r, c) || 0); }, 0)) + '원</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="newr" data-pid="' + p.id + '">재검토 추가</button></div>' +
-      (k.res.length ? k.res.sort(function (a, b) { return (a.requestedAt || "").localeCompare(b.requestedAt || ""); }).map(rrHTMLForm).join("") : '<p class="note" style="margin-top:8px">공종별 계획서 승인 후 공법변경으로 재검토 요청이 오면 추가하세요.</p>') + "</section>";
+      (k.res.length ? k.res.sort(function (a, b) { return (b.requestedAt || "").localeCompare(a.requestedAt || "") || ((b.createdAt || 0) - (a.createdAt || 0)); }).map(rrHTMLForm).join("") : '<p class="note" style="margin-top:8px">공종별 계획서 승인 후 공법변경으로 재검토 요청이 오면 추가하세요.</p>') + "</section>";
     var SUP = Object.keys(p.sup || {}).map(function (id) { var x = p.sup[id]; x.id = id; return x; }).filter(function (x) { return !x.del; }).sort(function (a, b) { return (a.reqAt || "").localeCompare(b.reqAt || ""); }), supOpen = SUP.filter(function (x) { return !x.doneAt; }).length;
     h += '<section class="card o7"><div class="bar" style="margin:0"><h2>보완 요청</h2><span class="note">' + SUP.length + '회 · 미완료 ' + supOpen + '건</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="sup-add">보완 요청 추가</button></div>' +
       (SUP.length ? SUP.map(function (x, i) {
