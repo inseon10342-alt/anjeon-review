@@ -357,6 +357,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .pgb[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; } .pgb:disabled { opacity: .4; cursor: default; }
 .t th { background: var(--surface2); border-bottom: 2px solid var(--line); }
 @media (max-width: 760px) { .otabs { margin-bottom: 10px; } .ot .otx { width: 36px; height: 36px; font-size: 20px; } .filters { padding: 12px; gap: 8px 12px; } .ft-i { flex: 1 1 100%; display: flex; } .ft-i > span { width: 64px; flex: none; } .ft-i input, .ft-i select { flex: 1; min-width: 0; width: 100%; } .filters .btn { flex: 1; } .pgb { min-width: 40px; height: 40px; } }
+.supit { margin-top: 10px; border-top: 1px dashed var(--line); } .sit { display: grid; grid-template-columns: 26px 92px 190px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; } .sit .no { font-size: 12px; color: var(--mute); text-align: right; }
+@media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .btn { grid-column: 2 / 4; } }
+.pp.sup { width: 598px; margin: 9px 0 0 6px; font-size: 14px; line-height: 1.75; } .pp.sup .sl { font-size: 14.5px; } .pp.sup .sgap { height: 20px; } .pp.sup .sh1 { font-weight: 700; margin-top: 2px; } .pp.sup .sh2 { font-weight: 700; padding-left: 14px; } .pp.sup .sh3 { padding-left: 44px; text-indent: -22px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 760px) {
   .btn { min-height: 40px; } .btn.sm { min-height: 40px; padding: 6px 12px; } .lnk { min-height: 36px; padding: 8px 6px; }
@@ -771,6 +774,42 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       h += '<div class="savebar"><button type="button" class="btn pri" data-act="chk-save" data-col="' + col + '" data-id="' + o.id + '"' + (S.gen ? " disabled" : "") + '>저장하고 확인서 PDF 만들기</button><span class="note">체크 내용은 저장되고, 체크하지 않은 항목은 “해당없음”으로 확인서·검토의견서가 만들어집니다.</span></div>';
     return h;
   }
+  function supItems(x) { return Object.keys(x.it || {}).sort().map(function (k) { var o = x.it[k]; o.id = k; return o; }).filter(function (o) { return !o.del; }); }
+  function supGroups(sec) { return sec === "총괄" ? SEC[0].groups.map(function (g) { return g.title; }) : sec === "공종별" ? SEC[1].groups.map(function (g) { return g.title; }) : []; }
+  function supItemsHTML(p, x) {
+    var its = supItems(x), h = '<div class="supit"><div class="bar" style="margin:12px 0 6px"><b style="font-size:13px">보완요청서 항목</b><span class="note">보완요청서 PDF 양식에 번호가 붙어 들어갑니다</span></div>';
+    h += its.map(function (o, i) {
+      var g = supGroups(o.sec), pre = "sup." + x.id + ".it." + o.id + ".";
+      return '<div class="sit"><span class="no">' + (i + 1) + ')</span>' + selc("p", p.id, pre + "sec", o.sec, ["총괄", "공종별", "기타"]) + (g.length ? selc("p", p.id, pre + "g", o.g, g) : '<span class="note">기타요청서류</span>') +
+        inp("p", p.id, pre + "t", o.t, { ph: "보완 요청 내용 (예: 공사개요에 감리자 내용 기입)" }) + '<button type="button" class="btn sm bad" data-act="sit-del" data-sid="' + x.id + '" data-id="' + o.id + '" aria-label="항목 삭제">삭제</button></div>';
+    }).join("");
+    return h + '<div class="bar" style="margin:8px 0 0"><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="총괄">+ 총괄 항목</button><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="공종별">+ 공종별 항목</button><button type="button" class="btn sm" data-act="sit-add" data-sid="' + x.id + '" data-sec="기타">+ 기타 서류</button><span class="sp"></span><button type="button" class="btn sm pri" data-act="sup-pdf" data-sid="' + x.id + '"' + (S.gen ? " disabled" : "") + '>보완요청서 PDF</button></div></div>';
+  }
+  async function makeSupDoc(pid, sid) {
+    var p = get("p", pid), x = p && p.sup && p.sup[sid]; if (!x || !pdfGuard()) return; x.id = sid;
+    var its = supItems(x).filter(function (o) { return String(o.t || "").trim(); });
+    if (!its.length) return toast("보완요청서 항목을 먼저 입력하세요.");
+    var n = 0, secs = [["총괄", "총괄 안전관리계획"], ["공종별", "대상시설물별 세부안전관리계획(해당공종)"], ["기타", "기타요청서류"]], blocks = [], sn = 0;
+    secs.forEach(function (sc) {
+      var arr = its.filter(function (o) { return o.sec === sc[0]; }); if (!arr.length) return; sn++;
+      blocks.push('<div class="sh1">' + sn + ". " + sc[1] + "</div>");
+      if (sc[0] === "기타") { arr.forEach(function (o) { n++; blocks.push('<div class="sh3">' + n + ") " + esc(o.t) + "</div>"); }); return; }
+      var gs = supGroups(sc[0]); arr.sort(function (a, b) { var ia = gs.indexOf(a.g), ib = gs.indexOf(b.g); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+      var last = null; arr.forEach(function (o) { if (o.g !== last) { blocks.push('<div class="sh2">' + esc(o.g || "") + "</div>"); last = o.g; } n++; blocks.push('<div class="sh3">' + n + ") " + esc(o.t) + "</div>"); });
+    });
+    var head = '<div class="sl">적정성 검토 결과 통보서</div><div class="sl">[ 안전관리계획서 적정성 검토 ]</div><div class="sl">적정성 검토 대상</div><div class="sl">공 사 명 : ' + esc(p.name) + '</div><div class="sgap"></div>';
+    await runPdf(async function () {
+      var host = $("#paperHost"), AVAIL = 880;
+      host.innerHTML = '<div class="pp sup" id="meas" style="position:absolute;left:0;top:0;visibility:hidden"></div>'; var meas = $("#meas");
+      await document.fonts.ready;
+      var all = [head].concat(blocks.map(function (b, i) { return (b.indexOf("sh1") > 0 && i ? '<div class="sgap"></div>' : "") + b; }));
+      var hs = all.map(function (b) { meas.innerHTML = b; return meas.getBoundingClientRect().height; });
+      var pages = [], cur = null; function np() { cur = { parts: [], h: 0 }; pages.push(cur); }
+      all.forEach(function (b, i) { if (!cur) np(); if (cur.h > 0 && cur.h + hs[i] > AVAIL) np(); cur.parts.push(b); cur.h += hs[i]; });
+      await pdfFromPages(pages.map(function (pg) { return '<div class="pb"><div class="pp sup">' + pg.parts.join("") + "</div></div>"; }),
+        "안전관리계획서_보완요청서_" + safe(p.name) + "_" + (Object.keys(p.sup).filter(function (k) { return !p.sup[k].del && (p.sup[k].reqAt || "") <= (x.reqAt || ""); }).length) + "차.pdf", "적정성 검토 결과 통보서");
+    });
+  }
   function rrHTMLForm(r) {
     var c = cfg(), a = amounts(reFee(r, c), c), due = r.requestedAt ? dueOf(r.requestedAt) : "", un = a.total == null ? null : r.paidAt ? 0 : a.total;
     var p = get("p", r.pid);
@@ -942,7 +981,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
           fld("보완 요청일", f("reqAt", x.reqAt, { t: "date" })) + fld("요청 방법", selc("p", p.id, "sup." + x.id + ".via", x.via, ["공문", "전화", "이메일", "방문"])) +
           fld("보완 요청 내용", f("content", x.content), "wide") +
           fld("보완 제출 기한", f("dueAt", x.dueAt, { t: "date" })) + fld("보완서 접수일 (접수하면 완료)", f("doneAt", x.doneAt, { t: "date" })) +
-          fld("비고", f("memo", x.memo), "wide") + "</div></div>";
+          fld("비고", f("memo", x.memo), "wide") + "</div>" + supItemsHTML(p, x) + "</div>";
       }).join("") : '<p class="note" style="margin-top:8px">검토 중 보완이 필요해 시공사에 요청한 내용이 있으면 추가하세요. 요청일·기한·보완서 접수일을 기록합니다.</p>') + "</section>";
     colL += h;
     var DT = [["a", "기본·검토비용"], ["b", "진행·서류"], ["c", "검토 의견서"], ["s", "보완요청" + (SUP.length ? " (" + SUP.length + ")" : "")], ["d", "재검토" + (k.res.length ? " (" + k.res.length + ")" : "")]];
@@ -1099,7 +1138,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   }
   async function pdfFromPages(inner, name, title) {
     var host = $("#paperHost"), n = inner.length;
-    host.innerHTML = inner.map(function (h, i) { return '<section class="pgb" id="pg' + i + '">' + h + "</section>"; }).join("");
+    host.innerHTML = inner.map(function (h, i) { return '<section class="pg" id="pg' + i + '">' + h + "</section>"; }).join("");
     var urls = await rasterize(n), pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
     urls.forEach(function (u, i) { if (i) pdf.addPage(); pdf.addImage(u, "JPEG", 0, 0, 210, 297, undefined, "FAST"); });
     pdf.setProperties({ title: title });
@@ -1200,6 +1239,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (a === "confirm-pdf") return makeConfirm(S.sel);
     if (a === "chk-save") { flushAll(); toast("저장했습니다. 확인서 PDF를 만듭니다."); return makeConfirm(b.dataset.col === "r" ? get("r", b.dataset.id).pid : S.sel, b.dataset.col === "r" ? b.dataset.id : null); }
     if (a === "sup-add") { var sid = "s" + Date.now().toString(36); edit("p", S.sel, setPath({}, "sup." + sid, { reqAt: today(), via: "공문", content: "", dueAt: "", doneAt: "", memo: "" }), 0); return render(); }
+    if (a === "sit-add") { var sd0 = b.dataset.sid, sc0 = b.dataset.sec, iid = "i" + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36); edit("p", S.sel, setPath({}, "sup." + sd0 + ".it." + iid, { sec: sc0, g: supGroups(sc0)[0] || "", t: "" }), 0); return render(); }
+    if (a === "sit-del") { edit("p", S.sel, setPath({}, "sup." + b.dataset.sid + ".it." + id + ".del", true), 0); return render(); }
+    if (a === "sup-pdf") { flushAll(); return makeSupDoc(S.sel, b.dataset.sid); }
     if (a === "sup-del") { S.confirmDel = "s" + id; return render(); }
     if (a === "sup-del-yes") { edit("p", S.sel, setPath({}, "sup." + id + ".del", true), 0); S.confirmDel = null; return render(); }
     if (a === "togrchk") { S.openR = S.openR === id ? null : id; return render(); }
