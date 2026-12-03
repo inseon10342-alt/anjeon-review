@@ -611,8 +611,11 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   }
   function rrOf(pid) { return list("r").filter(function (r) { return r.pid === pid; }); }
   function stat(p) {
-    var c = cfg(), a = amounts(feeOf(p, c), c), due = p.contractedAt ? dueOf(p.contractedAt) : "";
-    var done = !!p.confirmSentAt, stage = done ? "done" : !p.contractedAt ? "quote" : !p.reviewDoneAt ? "review" : "pay";
+    var c = cfg(), a = amounts(feeOf(p, c), c);
+    var sups = Object.keys(p.sup || {}).map(function (id) { return p.sup[id]; }).filter(function (x) { return x && !x.del; }), supOpenN = sups.filter(function (x) { return !x.doneAt; }).length,
+      supLast = sups.reduce(function (m, x) { return x.doneAt && x.doneAt > m ? x.doneAt : m; }, ""), supBack = !!(p.contractedAt && supLast && supLast >= p.contractedAt),
+      due = p.contractedAt ? dueOf(supBack ? supLast : p.contractedAt) : "", rd = p.reviewDoneAt && !(supBack && supLast > p.reviewDoneAt) ? p.reviewDoneAt : "";
+    var done = !!p.confirmSentAt, stage = done ? "done" : !p.contractedAt ? "quote" : !rd ? "review" : "pay";
     var next, nk = "info";
     if (done) { next = "완료"; nk = "ok"; }
     else if (!p.requestedAt) next = "요청 접수일 입력";
@@ -620,17 +623,18 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     else if (!p.quoteSentAt) next = "공문 + 견적서 발송";
     else if (!p.contractSentAt) next = "계약서 발송";
     else if (!p.contractedAt) next = "계약 체결 확인 (계약일 입력)";
-    else if (!p.reviewDoneAt) next = "내부 검토 진행";
+    else if (!rd) next = supOpenN ? "보완서 접수 대기 (보완 " + supOpenN + "건)" : supBack ? "내부 검토 진행 (보완 접수 후)" : "내부 검토 진행";
     else if (!p.paidAt) next = p.invoiceAt ? "입금 확인 대기" : "계산서 발행 → 입금 확인";
     else { next = "검토확인서 + 공문 발송"; nk = "ok"; }
     var chips = [];
     if (stage === "review") { var dd = dday(due); chips.push({ t: dd.t + " (" + sd(due) + ")", k: dd.k }); }
     if (!done && p.contractedAt && !p.paidAt) chips.push({ t: "입금 전", k: "warn" });
     if (!done && p.contractedAt && p.paidAt) chips.push({ t: "입금 확인", k: "ok" });
-    if (!done && p.reviewDoneAt && p.paidAt) chips.push({ t: "발송 가능", k: "ok" });
+    if (!done && rd && p.paidAt) chips.push({ t: "발송 가능", k: "ok" });
+    if (!done && supOpenN) chips.push({ t: "보완 대기 " + supOpenN, k: "warn" });
     var res = rrOf(p.id), open = res.filter(function (r) { return !r.submittedAt; }).length;
     if (open) chips.push({ t: "재검토 진행 " + open, k: "info" });
-    return { a: a, due: due, stage: stage, next: next, nk: nk, chips: chips, done: done, sendable: !done && !!p.reviewDoneAt && !!p.paidAt,
+    return { a: a, due: due, stage: stage, next: next, nk: nk, chips: chips, done: done, sendable: !done && !!rd && !!p.paidAt,
       overdue: stage === "review" && diffDays(due, today()) < 0, dueToday: stage === "review" && diffDays(due, today()) === 0, unpaid: (p.contractedAt && !p.paidAt) ? a.total : 0, res: res };
   }
   function ledgerRows() {
