@@ -5,7 +5,7 @@
  * - 권한: 관리자 / 일반 / 조회 (조회는 읽기만)
  * - 통합관리(uto-erp)와는 별개 프로젝트 · 별개 DB
  */
-const CFG = { DB_NAME: '안전관리계획서 검토 DB', DEVICE_DAYS: 180, CODE_MIN: 10, BACKUP_KEEP: 30, BACKUP_FOLDER: '안전관리계획서 검토 백업' };
+const CFG = { DB_NAME: '안전관리계획서 검토 DB', DEVICE_DAYS: 180, CODE_MIN: 10, BACKUP_KEEP: 30, BACKUP_FOLDER: '안전관리계획서 검토 백업', PDF_FOLDER: '안전관리계획서 검토 PDF' };
 const P = PropertiesService.getScriptProperties();
 const RANK = { 조회: 0, 일반: 1, 관리자: 2 };
 const COLS = ['projects', 'rereviews', 'clients', 'config'];
@@ -16,7 +16,7 @@ function doPost(e) {
   let out;
   try {
     const q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const fns = { requestCode: requestCode, verifyCode: verifyCode, list: list, write: write };
+    const fns = { requestCode: requestCode, verifyCode: verifyCode, list: list, write: write, savePdf: savePdf };
     if (!Object.prototype.hasOwnProperty.call(fns, q.fn)) throw new Error('허용되지 않은 요청');
     out = fns[q.fn].apply(null, Array.isArray(q.args) ? q.args.slice(0, 4) : []);
   } catch (err) { out = { ok: false, code: 'error', msg: '요청을 처리하지 못했습니다: ' + err.message }; }
@@ -144,6 +144,24 @@ function write(token, ops) {
     P.setProperty('DATA_VER', Date.now().toString(36));
     return { ok: true, ver: ver_() };
   } finally { lock.releaseLock(); }
+}
+
+// ---- PDF 를 구글 드라이브에 저장 (폴더: 안전관리계획서 검토 PDF / 현장명) ----
+function safeName_(s, fb) { s = String(s || '').replace(/[\\\/:*?"<>|\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); return s || fb; }
+function folderIn_(parent, name) { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }
+function savePdf(token, folderName, filename, b64) {
+  const a = auth_(token); if (!a.ok) return a;
+  if (RANK[a.user.role] < RANK['일반']) return { ok: false, msg: '조회 권한은 저장할 수 없습니다.' };
+  if (!b64 || String(b64).length > 14000000) return { ok: false, msg: '파일이 너무 큽니다.' };
+  const bytes = Utilities.base64Decode(String(b64));
+  if (!(bytes.length > 4 && bytes[0] === 37 && bytes[1] === 80 && bytes[2] === 68 && bytes[3] === 70)) return { ok: false, msg: 'PDF 파일이 아닙니다.' };
+  const root = (function () { const it = DriveApp.getFoldersByName(CFG.PDF_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(CFG.PDF_FOLDER); })();
+  const sub = folderIn_(root, safeName_(folderName, '기타'));
+  let name = safeName_(String(filename || '').replace(/\.pdf$/i, ''), '문서');
+  if (sub.getFilesByName(name + '.pdf').hasNext()) name += ' ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmm');
+  const f = sub.createFile(Utilities.newBlob(bytes, 'application/pdf', name + '.pdf'));
+  const hs = db_().getSheetByName('변경이력'); hs.appendRow([now_(), a.user.email, 'PDF저장', sub.getName() + '/' + name + '.pdf']);
+  return { ok: true, url: f.getUrl(), name: name + '.pdf' };
 }
 
 // ---- 백업 ----

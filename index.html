@@ -1,10 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B4FD8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="검토관리">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <title>안전관리계획서 검토 관리</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@700&display=swap">
 <style>
+@font-face { font-family: "Pretendard"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/Pretendard-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); }
 /* Layout: 상단 탭(진행현황·계약관리대장·재검토·거래처·설정) + 건 상세 화면. 업무 도구라 정보 밀도 우선. */
 :root {
-  --font: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --bg: #EEF1F5; --surface: #FFFFFF; --surface2: #F5F7FA; --ink: #141C28; --ink2: #4B586C; --mute: #6F7C91;
   --line: #D9DFE8; --line2: #E8ECF2; --accent: #1B4FD8; --accent-bg: #E6EDFD; --on: #FFFFFF;
   --ok: #0B7A4B; --ok-bg: #E3F4EB; --warn: #9A5B00; --warn-bg: #FFF1D6; --bad: #B42318; --bad-bg: #FDE7E4;
@@ -214,7 +232,13 @@ textarea { min-height: 70px; resize: vertical; }
 .cv-in { border-collapse: collapse; width: 100%; } .cv-in td { font-size: 12.5px; border: 0; border-right: 1px solid var(--paper-line); border-top: 0; border-bottom: 0; height: 38px; padding: 0 4px; } .cv-in td:last-child { border-right: 0; }
 .cv-bd { padding: 40px 30px 30px; } .cv-st { text-align: center; line-height: 2.1; margin: 0 0 70px; font-size: 14px; } .cv-at { margin: 0 0 40px; } .cv-dt { text-align: right; margin: 0 40px 12px 0; } .cv-sg { display: flex; justify-content: flex-end; gap: 28px; text-align: left; line-height: 1.6; margin-right: 10px; } .cv-to { text-align: right; font-weight: 700; margin: 40px 10px 0 0; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 760px) {
+  .btn { min-height: 40px; } .btn.sm { min-height: 40px; padding: 6px 12px; } .lnk { min-height: 36px; padding: 8px 6px; }
+  .dlg-h .bar { gap: 6px; } .dlg-h .btn { flex: 1 1 auto; text-align: center; }
+}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top"><h1>안전관리계획서 검토 관리</h1><div id="sync" role="status" aria-live="polite">저장소에 연결하는 중…</div></header>
@@ -822,7 +846,7 @@ textarea { min-height: 70px; resize: vertical; }
   }
   function dlgRender() {
     var el = $("#dlg"), h = "";
-    if (S.pdf) h = '<div class="dlg-bg"><div class="dlg" role="dialog" aria-modal="true" aria-label="PDF 미리보기"><div class="dlg-h"><h2>' + esc(S.pdf.title) + ' 미리보기 <span class="note">A4 · ' + S.pdf.pages.length + '쪽</span></h2><div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="pdf-dl">PDF 다운로드</button><button type="button" class="btn" data-act="dlg-close" id="dlg-x">닫기</button></div></div><div class="pages">' +
+    if (S.pdf) h = '<div class="dlg-bg"><div class="dlg" role="dialog" aria-modal="true" aria-label="PDF 미리보기"><div class="dlg-h"><h2>' + esc(S.pdf.title) + ' 미리보기 <span class="note">A4 · ' + S.pdf.pages.length + '쪽</span></h2><div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="pdf-dl">PDF 다운로드</button>' + (window.GW ? '<button type="button" class="btn" data-act="pdf-drive"' + (S.pdf.busy ? ' disabled' : '') + '>' + (S.pdf.busy ? "저장 중…" : S.pdf.drive ? "드라이브에 다시 저장" : "구글 드라이브에 저장") + '</button>' : '') + (S.pdf.drive ? '<a class="btn" href="' + esc(S.pdf.drive) + '" target="_blank" rel="noopener">드라이브에서 열기</a>' : '') + '<button type="button" class="btn" data-act="dlg-close" id="dlg-x">닫기</button></div></div><div class="pages">' +
       S.pdf.pages.map(function (u, i) { return '<figure><img src="' + u + '" alt="' + (i + 1) + '쪽"><figcaption>' + (i + 1) + " / " + S.pdf.pages.length + "</figcaption></figure>"; }).join("") + "</div></div></div>";
     else if (S.copy != null) h = '<div class="dlg-bg"><div class="dlg" role="dialog" aria-modal="true" aria-label="문안"><div class="dlg-h"><h2>' + esc(S.copy.title) + '</h2><div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="copy-do">복사</button><button type="button" class="btn" data-act="dlg-close" id="dlg-x">닫기</button></div></div><textarea id="copy-ta" readonly>' + esc(S.copy.text) + "</textarea></div></div>";
     el.innerHTML = h; var x = $("#dlg-x"); if (x) x.focus();
@@ -869,6 +893,13 @@ textarea { min-height: 70px; resize: vertical; }
       return;
     }
     if (a === "dlg-close") { S.pdf = null; S.copy = null; return dlgRender(); }
+    if (a === "pdf-drive") {
+      if (!S.pdf || !window.GW || S.pdf.busy) return;
+      var pdfObj = S.pdf, pj = get("p", S.sel) || {}; pdfObj.busy = true; dlgRender();
+      try { var rs = await window.GW.savePdf(pj.name || "기타", pdfObj.name, pdfObj.blob); pdfObj.drive = rs.url; toast("구글 드라이브에 저장했습니다."); }
+      catch (e) { toast((e && e.code === "server" ? e.message : "드라이브에 저장하지 못했습니다. 네트워크를 확인하세요.")); }
+      pdfObj.busy = false; if (S.pdf === pdfObj) dlgRender(); return;
+    }
     if (a === "pdf-dl" || a === "csv") {
       var dl = null; try { dl = await (window.GW ? window.GW.downloads() : window.claude.use("downloads")); } catch (e) {}
       if (!dl) return toast("이 화면에서는 파일 저장을 쓸 수 없습니다.");
@@ -931,3 +962,5 @@ textarea { min-height: 70px; resize: vertical; }
   })();
 })();
 </script>
+</body>
+</html>

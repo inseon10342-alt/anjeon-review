@@ -96,11 +96,13 @@
       onSnapshot: function (cb, err) { listeners.push({ col: col, cb: cb, err: err, desc: desc }); start(); if (loaded) emit(); } };
   }
   var dbObj = { collection: function (c) { return colRef(c, false); }, doc: function (path) { var p = path.split("/"); return docRef(p[0], p[1]); } };
+  function toB64(blob) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1]); }; fr.onerror = function () { no(new Error("파일을 읽지 못했습니다.")); }; fr.readAsDataURL(blob); }); }
   /* ---- 파일 저장 ---- */
   var dl = { save: async function (o) {
     var b = o.data instanceof Blob ? o.data : new Blob([o.data], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = o.filename; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   } };
-  window.GW = { db: async function () { return dbObj; }, downloads: async function () { return dl; }, user: function () { return USER; } };
+  window.GW = { db: async function () { return dbObj; }, downloads: async function () { return dl; }, user: function () { return USER; },
+    savePdf: async function (folder, filename, blob) { return await authed("savePdf", [folder, filename, await toB64(blob)]); } };
 })();
