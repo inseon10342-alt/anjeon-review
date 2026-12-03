@@ -1417,9 +1417,10 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; S.page = 1; return render(); }
     if (!t.dataset.c) return;
+    if (t.dataset.t === "date" && t.value) { var yy = +t.value.slice(0, 4); if (!(yy >= 2000 && yy <= 2100)) return; }
     var fin = t.dataset.c === "p" && t.dataset.f === "confirmSentAt" && !!t.value && !((get("p", t.dataset.id) || {}).confirmSentAt);
     edit(t.dataset.c, t.dataset.id, setPath({}, t.dataset.f, fieldVal(t)), 0);
-    if (fin) { var fid = t.dataset.id; S.openP = S.openP.filter(function (x) { return x !== fid; }); if (S.view === "detail" && S.sel === fid) { S.view = S.back || "board"; S.sel = null; } render(); return toast("완료 처리되어 탭을 닫았습니다."); }
+    if (fin) { var fid = t.dataset.id; render(); toast("완료 처리되었습니다. 잠시 후 탭이 닫힙니다."); setTimeout(function () { var q = get("p", fid); if (!q || !q.confirmSentAt) return; S.openP = S.openP.filter(function (x) { return x !== fid; }); if (S.view === "detail" && S.sel === fid) { S.view = S.back || "board"; S.sel = null; } render(); }, 2500); return; }
     if (t.dataset.t === "date" || t.dataset.t === "sel") render(); else { PEND = true; settle(); }
   });
   document.addEventListener("compositionstart", function () { COMP = true; });
