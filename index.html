@@ -690,6 +690,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<div class="tile' + (send ? " ok" : "") + '">' + sparkSVG(mo.map(function (x) { return x.n; }), "#0B7A4B") + '<div class="l">확인서 발송 가능</div><div class="v">' + send + '건</div><div class="s">검토 완료 + 입금 확인</div></div>' +
       '<div class="tile">' + sparkSVG(mo.map(function (x) { return x.amt; }), "#F79009") + '<div class="l">입금 대기 (계약 후)</div><div class="v">' + wait.length + '건</div><div class="s">' + won(waitAmt) + '원</div></div>' +
       '<div class="tile">' + sparkSVG(rr.slice(-6).map(function (x, i) { return i + 1; }).concat([0]).slice(0, Math.max(2, Math.min(6, rr.length + 1))), "#7A5AF8") + '<div class="l">재검토 진행</div><div class="v">' + rOpen.length + '건</div><div class="s">미수금 ' + won(rUn) + '원</div></div></div>';
+    h += "\u0001";
     var SG = [["quote", "견적·계약", "#2150E0"], ["review", "검토 중", "#F79009"], ["pay", "입금·발송", "#7A5AF8"], ["done", "완료", "#0B7A4B"]];
     var sgv = SG.map(function (g) { return { c: g[2], l: g[1], v: ps.filter(function (x) { return x.k.stage === g[0]; }).length }; });
     var mTot = mo.reduce(function (a, x) { return a + x.amt; }, 0);
@@ -706,12 +707,15 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       return '<section class="col"><div class="col-h" style="--cc:' + (SG.filter(function (g) { return g[0] === cl[0]; })[0] || [0, 0, "#2150E0"])[2] + '"><h2>' + cl[1] + "</h2><span>" + total + "건</span></div>" +
         (arr.map(function (x) { return cardHTML(x.p, x.k); }).join("") || '<p class="note">해당 건이 없습니다.</p>') + "</section>";
     }).join("") + "</div>";
+    h += "\u0002";
     if (rOpen.length) {
-      h += '<div class="card" style="margin-top:14px"><h2>재검토 진행 중</h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>사유</th><th>재검토일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
+      h += '<div class="card"><h2>재검토 진행 중 <small style="font-weight:500;color:var(--mute)">' + rOpen.length + '건 · 행을 누르면 해당 재검토로 이동합니다</small></h2><div class="tw"><table class="t"><thead><tr><th>원 용역명</th><th>사유</th><th>재검토일</th><th>검토기한</th><th>상태</th></tr></thead><tbody>' +
         rOpen.map(function (r) { var p = get("p", r.pid), due = r.requestedAt ? dueOf(r.requestedAt) : "", dd = due ? dday(due) : null;
           return '<tr class="go" data-act="openr" data-id="' + r.id + '"><td class="w">' + esc(p ? p.name : "(삭제된 용역)") + '</td><td class="w">' + esc(r.reason) + '</td><td class="c">' + sd(r.requestedAt) + '</td><td class="c">' + sd(due) + '</td><td class="c">' + (dd ? '<span class="chip ' + dd.k + '">' + dd.t + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
-    }
-    return h;
+    } else h += '<div class="card empty"><h2>진행 중인 재검토가 없습니다</h2><p>공법변경 등으로 재검토 요청이 오면 재검토 메뉴나 용역 상세의 재검토 탭에서 추가하세요.</p></div>';
+    var bp = h.split("\u0001"), bb = bp[1].split("\u0002"), nP = ps.filter(function (x) { return x.k.stage !== "done"; }).length;
+    var btab = S.btab === "r" ? "r" : "p";
+    return bp[0] + '<nav class="tabs dtabs" aria-label="진행현황 구분"><button type="button" class="tab" data-act="btab" data-v="p" aria-current="' + (btab === "p") + '">용역 진행 (' + nP + ')</button><button type="button" class="tab" data-act="btab" data-v="r" aria-current="' + (btab === "r") + '">재검토 진행 (' + rOpen.length + ')</button></nav>' + (btab === "r" ? bb[1] : bb[0]);
   }
 
   /* ---- 계약관리대장 ---- */
@@ -1159,6 +1163,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   async function act(b) {
     var a = b.dataset.act, id = b.dataset.id;
     if (a === "tab") { S.page = 1; return go(b.dataset.v); }
+    if (a === "btab") { S.btab = b.dataset.v; return render(); }
     if (a === "pg") { S.page = +b.dataset.p || 1; render(); return window.scrollTo(0, 0); }
     if (a === "otab") { S.sel = id; S.view = "detail"; S.dtab = S.dtab || "a"; render(); return window.scrollTo(0, 0); }
     if (a === "oclose") { S.openP = S.openP.filter(function (x) { return x !== id; }); if (S.view === "detail" && S.sel === id) { S.view = S.back || "board"; S.sel = null; } return render(); }
