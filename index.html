@@ -362,6 +362,12 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
 .sit .sia { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; } .sit .sia span { font-size: 11.5px; color: var(--mute); white-space: nowrap; } .sit .sia input { flex: 1; min-width: 0; }
 .supit { margin-top: 10px; border-top: 1px dashed var(--line); } .sit { display: grid; grid-template-columns: 26px 92px 190px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; } .sit .no { font-size: 12px; color: var(--mute); text-align: right; }
 @media (max-width: 860px) { .sit { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); } .sit input[type=text] { grid-column: 2 / 4; } .sit .sia { grid-column: 2 / 4; flex-direction: column; align-items: stretch; gap: 3px; } .sit .sia input[type=text] { grid-column: auto; } .sit .btn { grid-column: 2 / 4; } }
+.dtabs .ls { display: none; }
+@media (max-width: 760px) {
+  .dtabs { display: grid !important; grid-template-columns: repeat(5, 1fr); width: 100% !important; gap: 2px; padding: 4px !important; overflow: visible !important; }
+  .dtabs .tab { padding: 0 2px; min-height: 40px; font-size: 13px; justify-content: center; white-space: nowrap; } .dtabs .lf { display: none; } .dtabs .ls { display: inline; }
+  .amt { gap: 6px; } .amt div { padding: 9px 8px; } .amt b { font-size: 14.5px; letter-spacing: -.03em; } .amt span { font-size: 11px; }
+}
 .lcards, .mo { display: none; }
 @media (max-width: 760px) {
   label.note input[type=checkbox] { width: 22px; height: 22px; }
@@ -1180,9 +1186,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
           fld("비고", f("memo", x.memo), "wide") + "</div>" + supItemsHTML(p, x) + "</div>";
       }).join("") : '<p class="note" style="margin-top:8px">검토 중 보완이 필요해 시공사에 요청한 내용이 있으면 추가하세요. 요청일·기한·보완서 접수일을 기록합니다.</p>') + "</section>";
     colL += h;
-    var DT = [["a", "기본·검토비용"], ["b", "진행·서류"], ["c", "검토 의견서"], ["s", "보완요청" + (SUP.length ? " (" + SUP.length + ")" : "")], ["d", "재검토" + (k.res.length ? " (" + k.res.length + ")" : "")]];
+    var DT = [["a", "기본·검토비용", "기본"], ["b", "진행·서류", "진행"], ["c", "검토 의견서", "의견서"], ["s", "보완요청" + (SUP.length ? " (" + SUP.length + ")" : ""), "보완" + (SUP.length ? " " + SUP.length : "")], ["d", "재검토" + (k.res.length ? " (" + k.res.length + ")" : ""), "재검토" + (k.res.length ? " " + k.res.length : "")]];
     if (!S.dtab) S.dtab = "a";
-    return h0 + '<nav class="tabs dtabs" aria-label="용역 상세 탭">' + DT.map(function (t) { return '<button type="button" class="tab" data-act="dtab" data-v="' + t[0] + '" aria-current="' + (S.dtab === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</nav><div class="dcols" data-t="' + S.dtab + '"><div class="dcol">' + colL + '</div><div class="dcol">' + colR + '</div></div></div>';
+    return h0 + '<nav class="tabs dtabs" aria-label="용역 상세 탭">' + DT.map(function (t) { return '<button type="button" class="tab" data-act="dtab" data-v="' + t[0] + '" aria-current="' + (S.dtab === t[0]) + '"><span class="lf">' + t[1] + '</span><span class="ls">' + t[2] + "</span></button>"; }).join("") + '</nav><div class="dcols" data-t="' + S.dtab + '"><div class="dcol">' + colL + '</div><div class="dcol">' + colR + '</div></div></div>';
   }
   function clientOf(name) { if (!name) return null; var n = normName(name), f = null; S.docs.c.forEach(function (_, id) { var x = get("c", id); if (!f && normName(x.name) === n) f = x; }); return f; }
 
