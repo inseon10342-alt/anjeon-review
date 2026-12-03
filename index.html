@@ -806,7 +806,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       var hs = all.map(function (b) { meas.innerHTML = b; return meas.getBoundingClientRect().height; });
       var pages = [], cur = null; function np() { cur = { parts: [], h: 0 }; pages.push(cur); }
       all.forEach(function (b, i) { if (!cur) np(); if (cur.h > 0 && cur.h + hs[i] > AVAIL) np(); cur.parts.push(b); cur.h += hs[i]; });
-      await pdfFromPages(pages.map(function (pg) { return '<div class="pb"><div class="pp sup">' + pg.parts.join("") + "</div></div>"; }),
+      var due = pd(x.dueAt), dueTx = due ? due.getFullYear() + "년 " + (due.getMonth() + 1) + "월 " + due.getDate() + "일" : "";
+      var cov = coverHTML(p, { title: "건설공사 안전관리계획서 보완요청서", date: x.reqAt, st: '「건설기술진흥법 시행령」 제98조에 따라 당해 건설공사의<br>안전관리계획서 내용을 검토한 결과 붙임과 같이 <b>보완</b>이 필요하여<br>보완을 요청하오니 ' + (dueTx ? "<b>" + dueTx + "</b>까지 " : "") + "제출하여 주시기 바랍니다.", at: "※ 붙&nbsp;&nbsp;임: 적정성 검토 결과 통보서 (보완 요청 " + n + "건)" });
+      await pdfFromPages(['<div class="pb"><div class="pp cvp">' + cov + "</div></div>"].concat(pages.map(function (pg) { return '<div class="pb"><div class="pp sup">' + pg.parts.join("") + "</div></div>"; })),
         "안전관리계획서_보완요청서_" + safe(p.name) + "_" + (Object.keys(p.sup).filter(function (k) { return !p.sup[k].del && (p.sup[k].reqAt || "") <= (x.reqAt || ""); }).length) + "차.pdf", "적정성 검토 결과 통보서");
     });
   }
@@ -1090,12 +1092,12 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     }); });
     return ch;
   }
-  function coverHTML(p) {
-    var c = cfg(), cp = c.company, tk = siteTok(p), gu = tk.length > 1 && /구$/.test(tk[1]) ? tk[1] : (tk[1] || ""), dt = pd(p.confirmSentAt || today());
+  function coverHTML(p, o) {
+    o = o || {}; var c = cfg(), cp = c.company, tk = siteTok(p), gu = tk.length > 1 && /구$/.test(tk[1]) ? tk[1] : (tk[1] || ""), dt = pd(o.date || p.confirmSentAt || today());
     var to = tk.length > 1 ? tk[0] + " " + tk[1] + (/구$/.test(tk[1]) ? "청장" : "장") + " 귀하" : "";
     var v = p.verdict || "", k = function (t, o) { return '<td class="k"' + (o || "") + ">" + t + "</td>"; }, cc = function (t, o) { return '<td class="cc"' + (o || "") + ">" + t + "</td>"; };
     return '<div class="cv"><table class="cv-tb"><colgroup><col style="width:35px"><col style="width:126px"><col style="width:158px"><col style="width:113px"><col style="width:170px"></colgroup>' +
-      '<tr class="r0"><td colspan="5" class="cv-t">건설공사 안전관리계획서 확인서</td></tr>' +
+      '<tr class="r0"><td colspan="5" class="cv-t">' + (o.title || "건설공사 안전관리계획서 확인서") + '</td></tr>' +
       '<tr style="height:43px">' + k("확<br>인<br>자", ' rowspan="4"') + k("명칭(상호)") + cc(esc(cp.cname), ' style="line-height:1.15"') + k("전 화 번 호") + cc(esc(cp.tel)) + "</tr>" +
       '<tr style="height:40px">' + k("성&nbsp;&nbsp;&nbsp;&nbsp;명", ' rowspan="2"') + cc(esc(c.company.checker) + "&nbsp;&nbsp;&nbsp;(인)") + k("생년월일") + cc(esc(c.company.checkerBirth)) + "</tr>" +
       '<tr style="height:49px">' + cc("■ " + esc(gu) + " 건설(건축)공사 안전관리계획 검토기관", ' colspan="3" style="font-weight:600"') + "</tr>" +
@@ -1104,8 +1106,8 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<tr style="height:45px">' + k("현 장 소 재 지", ' colspan="2"') + cc(esc(p.site), ' colspan="3"') + "</tr>" +
       '<tr style="height:45px">' + k("공&nbsp;&nbsp;&nbsp;&nbsp;사&nbsp;&nbsp;&nbsp;&nbsp;기&nbsp;&nbsp;&nbsp;&nbsp;간", ' colspan="2"') + '<td colspan="3" style="padding:0"><table class="cv-in"><tr><td style="width:115px">착공예정일</td><td style="width:88px">' + esc(p.startPlan) + '</td><td style="width:93px">준공예정일</td><td>' + esc(p.endPlan) + "</td></tr></table></td></tr>" +
       '<tr style="height:45px">' + k("공&nbsp;&nbsp;&nbsp;&nbsp;사&nbsp;&nbsp;&nbsp;&nbsp;금&nbsp;&nbsp;&nbsp;&nbsp;액", ' colspan="2"') + cc((costIncl(p) != null ? won(costIncl(p)) + "원 (VAT포함)" : ""), ' colspan="3"') + "</tr></table>" +
-      '<div class="cv-bd"><p class="cv-st">「건설기술진흥법 시행령」 제98조에 따라 당해 건설공사의<br>안전관리계획서 내용을 확인하였으며 검토결과 <b>“' + (v || "&nbsp;&nbsp;&nbsp;&nbsp;") + '”</b> 입니다.</p>' +
-      '<p class="cv-at">※ 붙&nbsp;&nbsp;임: 건설공사 안전관리계획서 검토 의견서</p><p class="cv-dt">' + (dt ? dt.getFullYear() + " 년&nbsp;&nbsp;" + pad(dt.getMonth() + 1) + " 월&nbsp;&nbsp;" + pad(dt.getDate()) + " 일" : "") + '</p>' +
+      '<div class="cv-bd"><p class="cv-st">' + (o.st || '「건설기술진흥법 시행령」 제98조에 따라 당해 건설공사의<br>안전관리계획서 내용을 확인하였으며 검토결과 <b>“' + (v || "&nbsp;&nbsp;&nbsp;&nbsp;") + '”</b> 입니다.') + '</p>' +
+      '<p class="cv-at">' + (o.at || "※ 붙&nbsp;&nbsp;임: 건설공사 안전관리계획서 검토 의견서") + '</p><p class="cv-dt">' + (dt ? dt.getFullYear() + " 년&nbsp;&nbsp;" + pad(dt.getMonth() + 1) + " 월&nbsp;&nbsp;" + pad(dt.getDate()) + " 일" : "") + '</p>' +
       '<div class="cv-sg"><span>검토·확인기관</span><span>' + esc(cp.cname) + "<br>" + esc(cp.repTitle) + "&nbsp;&nbsp;" + cp.rep.replace(/^건축사\s*/, "").split("").map(esc).join("&nbsp;") + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + sealMark(70) + '</span></div><p class="cv-to">' + esc(to) + "</p></div></div>";
   }
   function quoteHTML(p) {
