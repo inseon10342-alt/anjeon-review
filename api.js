@@ -17,10 +17,10 @@
       el.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit";
       el.innerHTML = '<div style="background:#fff;color:#111;border-radius:12px;padding:22px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.3)">' +
         '<div style="font-weight:700;font-size:17px;margin-bottom:4px">안전관리계획서 검토관리</div><div id="lg-m" style="font-size:13px;color:#555;margin-bottom:12px">메일로 인증번호를 받거나, 관리자가 정해준 PIN을 입력하세요.</div>' +
-        '<input id="lg-e" type="email" placeholder="이메일" autocomplete="email" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px;border:1px solid #bbb;border-radius:8px">' +
+        '<input id="lg-e" type="email" placeholder="이메일" autocomplete="email" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111;color-scheme:light">' +
         '<button id="lg-s" style="width:100%;padding:10px;font-size:15px;border:0;border-radius:8px;background:#1d4ed8;color:#fff">인증번호 받기</button>' +
-        '<div id="lg-c" style="margin-top:10px"><input id="lg-k" autocomplete="one-time-code" maxlength="40" placeholder="인증번호 또는 PIN" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px;border:1px solid #bbb;border-radius:8px">' +
-        '<button id="lg-v" style="width:100%;padding:10px;font-size:15px;border:0;border-radius:8px;background:#111;color:#fff">로그인</button></div></div>';
+        '<div id="lg-c" style="margin-top:10px"><input id="lg-k" autocomplete="one-time-code" maxlength="40" placeholder="인증번호 또는 PIN" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111;color-scheme:light">' +
+        '<button id="lg-v" style="width:100%;padding:10px;font-size:15px;border:0;border-radius:8px;background:#111;color:#fff;-webkit-appearance:none">로그인</button></div></div>';
       document.body.appendChild(el);
       var $ = function (i) { return el.querySelector("#" + i); }, m = $("lg-m");
       if (msg) m.textContent = msg; $("lg-e").value = ls(EK) || "";

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B4FD8">
+<script>try{var __t=localStorage.getItem("theme")||"light";if(__t!=="auto")document.documentElement.setAttribute("data-theme",__t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="검토관리">
@@ -1045,8 +1046,13 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       '<label class="note" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="seal-clean-' + k + '" checked> 흰 배경을 투명하게 처리</label>' +
       '<div class="bar" style="margin:0"><button type="button" class="btn pri" data-act="seal-pick" data-k="' + k + '">이미지 선택</button>' + (u ? '<button type="button" class="btn bad" data-act="seal-del" data-k="' + k + '">삭제</button>' : "") + '<input type="file" id="seal-f-' + k + '" data-k="' + k + '" accept="image/*" hidden></div></section>';
   }
+  function themeCard() {
+    var t = "light"; try { t = localStorage.getItem("theme") || "light"; } catch (e) {}
+    return '<section class="card"><h2>화면 색상</h2><p class="note" style="margin-bottom:8px">이 기기에만 적용됩니다. 기본은 라이트(PC와 같은 밝은 화면)입니다.</p><select id="theme-sel">' +
+      [["light", "라이트 (밝게)"], ["dark", "다크 (어둡게)"], ["auto", "기기 설정 따라가기"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === t ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></section>";
+  }
   function sealCard() {
-    return sealOne("seal", "직인 등록 (대표)", "공문·계약서·견적서·검토확인서의 대표 (인) 자리에 자동으로 찍힙니다.") + sealOne("seal2", "확인자 직인 등록", "검토확인서의 확인자 (인) 자리에 자동으로 찍힙니다.");
+    return themeCard() + sealOne("seal", "직인 등록 (대표)", "공문·계약서·견적서·검토확인서의 대표 (인) 자리에 자동으로 찍힙니다.") + sealOne("seal2", "확인자 직인 등록", "검토확인서의 확인자 (인) 자리에 자동으로 찍힙니다.");
   }
   function sealProcess(file, clean) {
     return new Promise(function (ok, no) {
@@ -1486,6 +1492,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   });
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t.dataset) return;
+    if (t.id === "theme-sel") { try { localStorage.setItem("theme", t.value); } catch (e) {} if (t.value === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t.value); return; }
     if (/^seal-f-/.test(t.id)) { var sfl = t.files && t.files[0]; var keep = sfl; t.value = ""; if (keep) sealFile(keep, t.dataset.k); return; }
     if (t.id === "imp-f") { var f = t.files && t.files[0]; t.value = ""; if (f) importFile(f); return; }
     if (t.dataset.s) { var k = t.dataset.s; S[k] = t.type === "checkbox" ? t.checked : t.value; S.page = 1; return render(); }
