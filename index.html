@@ -1548,11 +1548,13 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   /* ===== 원본 한글 양식을 배경으로 깔고 값만 얹어 PDF로 출력 ===== */
   function hwImg(k) { return '<img src="data:image/png;base64,' + window.HWBG[k] + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">'; }
   function hwTx(x, y, w, fs, lh, t, extra) { return '<div style="position:absolute;left:' + x + "px;top:" + y + "px;width:" + w + "px;font-size:" + fs + "px;line-height:" + lh + "px;color:#000;white-space:pre-wrap;word-break:keep-all;" + (extra || "") + '">' + esc(t) + "</div>"; }
+  function hwSeal(cx, cy, sz, k) { var u = sealUrl(k); return u ? '<img src="' + u + '" style="position:absolute;left:' + (cx - sz / 2) + "px;top:" + (cy - sz / 2) + "px;width:" + sz + "px;height:" + sz + 'px;object-fit:contain" alt="직인">' : ""; }
   function hwGong(p, kind) {
     var x = docParts(p, kind), F = 13.8, R = 725, nm = (x.title.match(/^『[^』]*』/) || [""])[0];
     return [hwImg("g") + hwTx(689, 167.7, 80, 12.6, 19.2, gongStaff(p)) +
       hwTx(135.1, 288.3, 560, F, 21, x.no) + hwTx(135.1, 347.3, 560, F, 21, x.date) + hwTx(111.3, 406.3, 600, F, 21, x.to) + hwTx(111.3, 465.3, 600, F, 21, x.ref) +
-      hwTx(111.3, 524.2, R - 111.3, F, 27, x.title) + hwTx(121.6, 777.8, R - 121.6, F, 21, "1. " + x.body[0]) + hwTx(121.6, 854.4 - 3, R - 121.6, F, 36, "2. " + x.body[1]) + hwTx(121.6, 926.7 + 18, R - 121.6, F, 21, " ※ 첨 부 : " + x.attach + " 끝.")];
+      hwTx(111.3, 524.2, R - 111.3, F, 27, x.title) + hwTx(121.6, 777.8, R - 121.6, F, 21, "1. " + x.body[0]) + hwTx(121.6, 854.4 - 3, R - 121.6, F, 36, "2. " + x.body[1]) + hwTx(121.6, 926.7 + 18, R - 121.6, F, 21, " ※ 첨 부 : " + x.attach + " 끝.") +
+      hwTx(395, 1000, 330, F, 21, "(주)유토엔지니어링건축사사무소", "text-align:right;white-space:nowrap") + hwTx(480, 1036, 245, F, 21, "대 표 이 사   박  영  길 (인)", "text-align:right;white-space:nowrap") + hwSeal(676, 1046, 64)];
   }
 
   function hwConfirm(p) {
@@ -1561,7 +1563,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     return hwImg("cf") + hwTx(249, 293, 460, F, 25, "■ " + gu + " 건설(건축)공사 안전관리계획 검토기관", "white-space:nowrap") +
       C(472.5, 391, 360, p.name || "") + C(472.5, 420, 360, p.site || "") + C(397.5, 449, 120, ymPlan(p.startPlan)) + C(660.5, 449, 120, ymPlan(p.endPlan)) + C(472.5, 503, 360, ci != null ? won(ci) + "원 (VAT포함)" : "") +
       C(408, 645, 640, "안전관리계획서 내용을 확인하였으며 검토결과 “" + (p.verdict || "") + "”입니다.") +
-      hwTx(456, 932, 200, F, 25, dt ? dt.getFullYear() + " 년  " + pad(dt.getMonth() + 1) + " 월  " + pad(dt.getDate()) + " 일" : "", "text-align:right;white-space:nowrap") + hwTx(438, 1046, 300, F, 25, to, "white-space:nowrap");
+      hwTx(456, 932, 200, F, 25, dt ? dt.getFullYear() + " 년  " + pad(dt.getMonth() + 1) + " 월  " + pad(dt.getDate()) + " 일" : "", "text-align:right;white-space:nowrap") + hwTx(438, 1046, 300, F, 25, to, "white-space:nowrap") + hwSeal(618, 1031, 54) + hwSeal(372, 275, 46, "seal2");
   }
 
   /* ===== 견적서: 원본 엑셀 양식 ===== */
@@ -1577,7 +1579,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     return [hwImg("q") + hwTx(152, 308, 300, F, 21, v.no) + hwTx(152, 338, 300, F, 21, v.date) + hwTx(152, 367, 300, F, 21, v.client) + hwTx(152, 394, 300, F, 21, v.to) +
       hwTx(152, 525, 560, 15.5, 25, v.title, "font-weight:700") + hwTx(81, 661, 600, F, 19, v.body2) +
       hwTx(81, 720, 400, 14.5, 21, v.amtT, "font-weight:700;white-space:nowrap") + hwTx(440, 720, 112, 14.5, 21, v.total != null ? won(v.total) : "", "font-weight:700;text-align:right") + hwTx(581, 720, 120, 14.5, 21, v.vat, "font-weight:700") +
-      hwTx(84, 757, 600, F, 21, v.l19, "white-space:pre") + hwTx(91, 844, 600, F, 21, v.i1.trim()) + hwTx(91, 872, 620, F, 21, v.i2.trim()) + hwTx(91, 900, 620, F, 21, v.i3.trim()) + hwTx(300, 995, 200, F, 21, v.date, "text-align:center")];
+      hwTx(84, 757, 600, F, 21, v.l19, "white-space:pre") + hwTx(91, 844, 600, F, 21, v.i1.trim()) + hwTx(91, 872, 620, F, 21, v.i2.trim()) + hwTx(91, 900, 620, F, 21, v.i3.trim()) + hwTx(300, 995, 200, F, 21, v.date, "text-align:center") + hwSeal(582, 463, 62)];
   }
   async function makeQuoteXlsx(id) {
     var p = get("p", id); if (!p) return;
@@ -1611,7 +1613,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var amt = a.total != null ? " 일금 " + koAmt(a.total) + "원정 ( ￦" + won(a.total) + " )/ 부가세포함" : " (금액 미정)";
     var p1 = hwImg("c0") + hwTx(162.9, 166.5, R - 162.9, F, 21, titleOf(p)) + hwTx(169.8, 212.9, R - 169.8, F, 21, p.site || "") + hwTx(164.8, 259.3, R - 164.8, F, 21, dt) + hwTx(169.8, 305.7, R - 169.8, F, 21, amt, "text-decoration:underline");
     var X = 298.2, W = 196;
-    var p2 = hwImg("c1") + hwTx(X, 156.5, W, 13.2, 21, (p.client || "") + (cl.rep ? "/ " + cl.rep + " (인)" : "")) + hwTx(X, 219.2, W, 13.2, 21, cl.bizNo || "") + hwTx(X, 251.2, W, 13.2, 21, cl.address || "") + hwTx(X, 313.9, W, 13.2, 21, cl.tel || "") + hwTx(X, 347.8, W, 13.2, 21, (cl.fax || "") + (cl.email ? "/" + cl.email : ""));
+    var p2 = hwImg("c1") + hwTx(X, 156.5, W, 13.2, 21, (p.client || "") + (cl.rep ? "/ " + cl.rep + " (인)" : "")) + hwTx(X, 219.2, W, 13.2, 21, cl.bizNo || "") + hwTx(X, 251.2, W, 13.2, 21, cl.address || "") + hwTx(X, 313.9, W, 13.2, 21, cl.tel || "") + hwTx(X, 347.8, W, 13.2, 21, (cl.fax || "") + (cl.email ? "/" + cl.email : "")) + hwSeal(535, 197, 58);
     return [p1, p2];
   }
   async function makeDoc(id, kind) {
