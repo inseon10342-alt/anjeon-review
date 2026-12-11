@@ -1549,7 +1549,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   function hwTx(x, y, w, fs, lh, t, extra) { return '<div style="position:absolute;left:' + x + "px;top:" + y + "px;width:" + w + "px;font-size:" + fs + "px;line-height:" + lh + "px;color:#000;white-space:pre-wrap;word-break:keep-all;" + (extra || "") + '">' + esc(t) + "</div>"; }
   function hwGong(p, kind) {
     var x = docParts(p, kind), F = 13.8, R = 725, nm = (x.title.match(/^『[^』]*』/) || [""])[0];
-    return [hwImg("g") + hwTx(683, 167.7, 80, 12.6, 19.2, gongStaff(p)) +
+    return [hwImg("g") + hwTx(689, 167.7, 80, 12.6, 19.2, gongStaff(p)) +
       hwTx(135.1, 288.3, 560, F, 21, x.no) + hwTx(135.1, 347.3, 560, F, 21, x.date) + hwTx(111.3, 406.3, 600, F, 21, x.to) + hwTx(111.3, 465.3, 600, F, 21, x.ref) +
       hwTx(111.3, 524.2, R - 111.3, F, 27, x.title) + hwTx(121.6, 777.8, R - 121.6, F, 21, "1. " + x.body[0]) + hwTx(121.6, 854.4 - 3, R - 121.6, F, 36, "2. " + x.body[1]) + hwTx(121.6, 926.7 + 18, R - 121.6, F, 21, " ※ 첨 부 : " + x.attach + " 끝.")];
   }
