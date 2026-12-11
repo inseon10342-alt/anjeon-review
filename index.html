@@ -493,7 +493,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var s = TD.decode(recs[t].d); return s.replace(/\r$/, "");
   }
   function bad(s) { for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if ((c >= 1 && c <= 9) || c === 11 || c === 12 || (c >= 14 && c <= 23)) return true; } return false; }
-  function mapPos(pos, p, rem, ins) { return pos <= p ? pos : (pos < p + rem ? p + ins : pos + ins - rem); }
+  function mapPos(pos, p, rem, ins) { return pos <= p ? pos : (pos < p + rem ? p + Math.min(pos - p, ins) : pos + ins - rem); }
   /* 문단 i 의 텍스트를 fn(옛글)=새글 로 바꾼다 */
   function editPara(recs, i, fn) {
     while (i > 0 && recs[i].tag !== 66) i--;
@@ -538,7 +538,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
       after: function (i, texts) { q.push({ i: hdr(i), after: texts }); },
       text: function (i) { return textOf(recs, hdr(i)); } });
     /* 뒤쪽 문단부터 처리해야 앞쪽 번호가 밀리지 않는다 */
-    q.map(function (x, k) { x.k = k; return x; }).sort(function (a, b) { return b.i - a.i || b.k - a.k; }).forEach(function (x) {
+    q.map(function (x, k) { x.k = k; return x; }).sort(function (a, b) { return b.i - a.i || a.k - b.k; }).forEach(function (x) {
       if (x.after) { for (var k = x.after.length - 1; k >= 0; k--) { var ni = cloneAfter(recs, x.i); editPara(recs, ni, function () { return x.after[k]; }); } }
       else editPara(recs, x.i, x.fn);
     });
@@ -1524,8 +1524,12 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
         E.edit(34, "시행일자  " + x.date);
         E.edit(38, "수    신  " + x.to);
         E.edit(42, "참    조  " + x.ref);
-        E.edit(46, "제    목 " + x.title);
-        E.edit(159, "1. " + x.body[0]); E.edit(166, "2. " + x.body[1]);
+        var nm0 = (x.title.match(/^『[^』]*』/) || [""])[0], tl0 = x.title.slice(nm0.length);
+        E.edit(46, function (t) { return t.replace(/『[^』]*』/, nm0); }); E.edit(46, function (t) { return t.replace(/』.*$/, "』" + tl0); });
+        E.edit(159, "1. " + x.body[0]);
+        var bm = x.body[1].match(/^([^『]*)(『[^』]*』)(.*)$/);
+        if (bm) { E.edit(166, function (t) { return t.replace(/^[^『]*/, "2. " + bm[1]); }); E.edit(166, function (t) { return t.replace(/『[^』]*』/, bm[2]); }); E.edit(166, function (t) { return t.replace(/』.*$/, "』" + bm[3]); }); }
+        else E.edit(166, "2. " + x.body[1]);
         E.edit(173, " ※ 첨 부 : " + x.attach + " 끝.");
       };
     }
