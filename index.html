@@ -206,14 +206,17 @@ textarea { min-height: 70px; resize: vertical; }
 .gm-co { text-align: center; font-family: "HY헤드라인M","HYHeadLine M","함초롬돋움","맑은 고딕","Malgun Gothic","Noto Sans KR",sans-serif; font-weight: 700; font-size: 26px; margin: 0 0 12px; }
 .gm-ad { text-align: center; font-size: 10.5px; margin: 0 0 10px; }
 .gm-band { height: 12px; background: #8c8c8c; } .gm-band.thin { height: 3px; margin-top: 12px; }
-.gm-top { display: flex; gap: 16px; margin-top: 12px; align-items: flex-start; }
+.gm-top { margin-top: 12px; }
 .gm-l { flex: 1; min-width: 0; } .gm-row { display: flex; gap: 12px; padding: 6px 0; font-size: 13px; } .gm-row b { width: 64px; flex: none; font-weight: 400; } .gm-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.gm-bx { border-collapse: collapse; width: 262px; flex: none; font-size: 11px; text-align: center; } .gm-bx td { border: 1px solid var(--paper-line); height: 30px; padding: 0 2px; line-height: 1.2; } .gm-bx td.v { line-height: 1.5; }
+.gm-bx { border-collapse: collapse; width: 100%; table-layout: fixed; margin-top: 10px; font-size: 12.5px; text-align: center; } .gm-bx td { border: 1px solid var(--paper-line); height: 29px; padding: 0 3px; line-height: 1.2; vertical-align: middle; } .gm-bx td.al { text-align: left; vertical-align: top; padding-top: 4px; } .gm-bx td[rowspan="4"] { vertical-align: top; padding-top: 4px; }
 .gm-body { margin-top: 18px; padding: 0 6px; min-height: 280px; font-size: 13.5px; line-height: 1.7; } .gm-body p { margin: 0 0 14px; } .gm-at { margin-top: 8px; }
 .gm-ft { margin-top: 250px; text-align: right; font-size: 13px; line-height: 1.7; padding-right: 8px; }
-.ct-t { text-align: center; font-family: "함초롬돋움","HCR Dotum","맑은 고딕","Malgun Gothic","Noto Sans KR",sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.15em; margin: 0 0 20px; }
-.ct-tb { border-collapse: collapse; width: 100%; font-size: 12px; margin: 10px 0 14px; } .ct-tb td { border: 1px solid var(--paper-line); padding: 5px 8px; vertical-align: top; overflow-wrap: anywhere; } .ct-tb td.k { width: 70px; text-align: center; background: #f2f2f2; font-weight: 600; }
-.ct-art { font-size: 13.5px; line-height: 1.65; margin: 0 0 8px; overflow-wrap: anywhere; } .ct-art b { font-weight: 600; }
+.ct-t { text-align: center; font-weight: 700; font-size: 25px; margin: 8px 0 14px; } .ct-t span { text-decoration: underline; text-underline-offset: 4px; }
+.ct-box { background: #FDF0E0; padding: 8px 10px; margin: 0 0 10px; } .ct-box .ct-art { margin: 0; padding: 8px 0; } .ct-box u { text-underline-offset: 3px; }
+.ct-art { font-size: 13px; line-height: 1.7; margin: 0 0 9px; overflow-wrap: anywhere; } .ct-art b { font-weight: 700; } .ct-art.ct-h { font-weight: 700; margin-top: 12px; } .ct-art.l1 { padding-left: 1.7em; text-indent: -1.7em; } .ct-art.l2 { padding-left: 2.1em; text-indent: -1.1em; }
+.ct-rule { border-top: 1px solid #000; margin-top: 18px; } .ct-rule.top { margin: 0 0 14px; }
+.ct-tb2 { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; margin-top: 10px; } .ct-tb2 td { border-left: 1px solid #000; border-right: 1px solid #000; padding: 6px 8px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.5; } .ct-tb2 td div { min-height: 1.5em; }
+.ct-tb2 tr.hd td { border: 1px solid #000; } .ct-tb2 tr.bd td { border-bottom: 1px solid #000; } .ct-tb2 tr.ft td { border: 1px solid #000; border-top: 0; font-size: 13px; }
 .ct-sg { display: flex; gap: 20px; margin-top: 22px; font-size: 12px; } .ct-sg > div { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
 
 .q-box { border: 1px solid var(--paper-line); padding: 0 0 10px; min-height: 900px; }
@@ -1165,7 +1168,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     }).join("") + '</div>' + (p.contractedAt && !p.confirmSentAt && !p.paidAt ? '<div class="bar" style="margin:10px 0 0"><button type="button" class="btn sm' + (p.preSend ? " pri" : "") + '" data-act="presend" data-id="' + p.id + '">' + (p.preSend ? "✓ 입금 전 먼저 발송 (해제)" : "입금 전 먼저 발송") + '</button><span class="note">입금 확인 전에 확인서를 보내는 예외 건입니다. 입금은 미수금으로 계속 관리됩니다.</span></div>' : "") + "</section>";
     colL += h; h = "";
 
-    h += '<section class="card o4"><h2>서류 (PDF 자동 생성)</h2><div class="docs">' + '<button type="button" class="btn" data-act="quote-pdf"' + (S.gen ? " disabled" : "") + '>견적서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="qgm"' + (S.gen ? " disabled" : "") + '>견적서 송부 공문</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="ct"' + (S.gen ? " disabled" : "") + '>계약서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="cgm"' + (S.gen ? " disabled" : "") + '>계약서 송부 공문</button>' + '<button type="button" class="btn" data-act="confirm-pdf"' + (S.gen ? " disabled" : "") + '>검토확인서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="fgm"' + (S.gen ? " disabled" : "") + '>확인서 송부 공문</button>' +
+    h += '<section class="card o4"><h2>서류 (PDF 자동 생성)</h2><div class="ff" style="margin-bottom:10px">' + fld("공문 담당자 (공문 윗줄 '담당:'에 표시)", I("gstaff", p.gstaff, { ph: gongStaff({}) || "예: 김성민" })) + fld("검토결과 판정 (확인서의 “ ” 안에 들어갑니다)", selc("p", p.id, "verdict", p.verdict, [["", "선택하세요"], "적정", "조건부적정", "부적정"])) + (p.verdict ? "" : '<p class="note" style="grid-column:1/-1;color:var(--bad);margin:0">검토결과 판정을 선택하지 않으면 확인서의 “ ” 안이 빈칸으로 나옵니다.</p>') + '</div><div class="docs">' + '<button type="button" class="btn" data-act="quote-pdf"' + (S.gen ? " disabled" : "") + '>견적서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="qgm"' + (S.gen ? " disabled" : "") + '>견적서 송부 공문</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="ct"' + (S.gen ? " disabled" : "") + '>계약서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="cgm"' + (S.gen ? " disabled" : "") + '>계약서 송부 공문</button>' + '<button type="button" class="btn" data-act="confirm-pdf"' + (S.gen ? " disabled" : "") + '>검토확인서</button>' + '<button type="button" class="btn" data-act="doc-pdf" data-d="fgm"' + (S.gen ? " disabled" : "") + '>확인서 송부 공문</button>' +
       '</div><div class="bar" style="margin:8px 0 0"><span class="note">공문 문안만 복사:</span><button type="button" class="lnk" data-act="copy-doc" data-d="quote">견적서</button><button type="button" class="lnk" data-act="copy-doc" data-d="contract">계약서</button><button type="button" class="lnk" data-act="copy-doc" data-d="confirm">확인서</button></div>' +
       '<p class="note" id="docnote" style="margin-top:8px">' + (S.gen ? esc(S.gen) : "거래처·금액이 비어 있으면 빈칸으로 나옵니다. 계약서 조항은 설정에서 특약을 추가할 수 있습니다. 직인은 설정에서 등록하면 자동으로 찍힙니다.") + "</p></section>";
 
@@ -1239,40 +1242,47 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     var x = docParts(p, kind);
     return "문서번호: " + x.no + "\n수신: " + x.to + "\n제목: " + x.title + "\n\n" + x.body.map(function (b, i) { return (i + 1) + ". " + b; }).join("\n") + "\n\n붙임: " + x.attach + "  끝.";
   }
+  function gongStaff(p) {
+    var v = String(p && p.gstaff || "").trim(); if (v) return v;
+    return String(cfg().company.staff || "").split(/\s+/).filter(function (w) { return w && !/^(대표이사|대표|부사장|전무|상무|이사|본부장|실장|소장|부소장|부장|차장|과장|팀장|대리|주임|사원|책임|선임)$/.test(w); }).join(" ");
+  }
   function gongmunHTML(p, kind) {
-    var x = docParts(p, kind), cp = cfg().company, staff = String(cp.staff || "").replace(/^\S+\s+/, "");
+    var x = docParts(p, kind), cp = cfg().company, staff = gongStaff(p);
     var bx = function (t, st) { return "<td" + (st ? ' ' + st : "") + ">" + (t || "&nbsp;") + "</td>"; };
     return '<div class="gm-co">' + esc(cp.name.replace(/\s/g, "").replace("㈜", "㈜")) + '</div><div class="gm-ad">' + esc(cp.gline) + (staff ? " 담당:" + esc(staff) : "") + '</div><div class="gm-band"></div>' +
-      '<div class="gm-top"><div class="gm-l"><div class="gm-row"><b>문서번호</b><span>' + esc(x.no) + '</span></div><div class="gm-row"><b>시행일자</b><span>' + x.date + '</span></div><div class="gm-row"><b>수&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;신</b><span>' + esc(x.to) + '</span></div><div class="gm-row"><b>참&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;조</b><span>' + esc(x.ref) + '</span></div><div class="gm-row"><b>제&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;목</b><span>' + esc(x.title) + "</span></div></div>" +
-      '<table class="gm-bx"><tr><td class="v" rowspan="2" style="width:22px">선<br>결</td><td></td><td></td><td class="v" rowspan="2" style="width:22px">지<br>시</td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr>' +
-      '<tr><td class="v" rowspan="2">접<br>수</td><td colspan="2">일자시간</td><td class="v" rowspan="4">결<br>재<br>공<br>란</td><td></td><td></td></tr><tr><td colspan="2">번호</td><td></td><td></td></tr>' +
-      '<tr><td colspan="3">처리과</td><td></td><td></td></tr><tr><td colspan="3">담당자</td><td></td><td></td></tr></table></div><div class="gm-band thin"></div>' +
+      '<div class="gm-top"><div class="gm-l"><div class="gm-row"><b>문서번호</b><span>' + esc(x.no) + '</span></div><div class="gm-row"><b>시행일자</b><span>' + x.date + '</span></div><div class="gm-row"><b>수&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;신</b><span>' + esc(x.to) + '</span></div><div class="gm-row"><b>참&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;조</b><span>' + esc(x.ref) + '</span></div><div class="gm-row"><b>제&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;목</b><span>' + esc(x.title) + "</span></div></div></div>" +
+      '<table class="gm-bx"><colgroup><col><col><col><col><col><col></colgroup><tr><td class="al">선결</td><td></td><td></td><td>지시</td><td></td><td></td></tr>' +
+      '<tr><td class="al" rowspan="2">접수</td><td>일자시간</td><td></td><td rowspan="4">결재공란</td><td></td><td></td></tr><tr><td>번호</td><td></td><td></td><td></td></tr>' +
+      '<tr><td colspan="2">처리과</td><td></td><td></td><td></td></tr><tr><td colspan="2">담당자</td><td></td><td></td><td></td></tr></table>' +
       '<div class="gm-body">' + x.body.map(function (b, i) { return "<p>" + (i + 1) + ". " + esc(b) + "</p>"; }).join("") + '<p class="gm-at">&nbsp;※ 첨 부 : ' + esc(x.attach) + " 끝.</p></div>" +
       '<div class="gm-ft">' + esc(cp.name.replace(/\s/g, "").replace("㈜", "(주)")) + "<br>대 표 이 사&nbsp;&nbsp;&nbsp;" + esc(cp.rep.replace(/^건축사\s*/, "").split("").join(" ")) + " " + sealMark(64) + "</div>";
   }
-  function contractHTML(p) {
+  function contractPages(p) {
     var c = cfg(), cp = c.company, cl = clientOf(p.client) || {}, a = amounts(feeOf(p, c), c), t = titleOf(p), d = p.contractedAt || p.contractSentAt || today(), dd = pd(d);
-    var dtxt = dd ? dd.getFullYear() + "년  " + pad(dd.getMonth() + 1) + "월  " + pad(dd.getDate()) + "일" : "년   월   일";
+    var dtxt = dd ? dd.getFullYear() + " 년 " + pad(dd.getMonth() + 1) + " 월 " + pad(dd.getDate()) + " 일" : "년   월   일";
     var etc = ["본 용역을 성실히 수행하기 위해서 상호 필요한 자료를 제공하여야 한다.", "본 계약서에 명시되지 않은 사항은 기술용역법 등 관례에 따르기로 한다."];
     String(c.contractExtra || "").split(/\n/).filter(function (x) { return x.trim(); }).forEach(function (x) { etc.push(x.trim()); });
-    var K = "가나다라마바사아자차".split(""), ln = function (x, lv) { return '<p class="ct-art" style="padding-left:' + (lv * 16) + 'px">' + x + "</p>"; };
+    var K = "가나다라마바사아자차".split(""), ln = function (x, lv) { return '<p class="ct-art l' + lv + '">' + x + "</p>"; }, hd = function (x) { return '<p class="ct-art ct-h">' + x + "</p>"; };
     var td = function (x) { return "<td>" + (x == null || x === "" ? "&nbsp;" : esc(x)) + "</td>"; };
-    return '<div class="ct-t">&lt; 용역계약서 &gt;</div>' +
-      ln("1. 용 역 명 : " + esc(t), 0) + ln("2. 대지위치 : " + esc(p.site), 0) + ln("3. 계 약 일 : " + dtxt, 0) +
-      ln("4. 계약금액 : " + (a.total != null ? "일금 " + koAmt(a.total) + "원정 ( ￦" + won(a.total) + " )/ 부가세포함" : "(금액 미정)"), 0) +
-      ln("5. 계약내용", 0) + ln("가. 건설기술진흥법 제62조 제1항, 건설기술진흥법 시행령 제98조 4항에 따라 건설안전점검기관이 안전관리계획의 적정성 검토 업무를 수행한다.", 1) +
+    var amt = a.total != null ? "일금 " + koAmt(a.total) + "원정 ( ￦" + won(a.total) + " )/ 부가세포함" : "(금액 미정)";
+    var p1 = '<div class="ct-t"><span>용역계약서</span></div><div class="ct-box">' +
+      '<p class="ct-art"><b>1.용 역 명</b> : ' + esc(t) + '</p><p class="ct-art"><b>2.대지위치</b> : ' + esc(p.site) + '</p><p class="ct-art"><b>3.계 약 일</b> : ' + dtxt + '</p><p class="ct-art"><b>4.계약금액</b> : <u>' + amt + "</u></p></div>" +
+      hd("5.계약내용") + ln("가. 건설기술진흥법 제62조 제1항, 건설기술진흥법 시행령 제98조 4항에 따라 건설안전점검기관이 안전관리계획의 적정성 검토 업무를 수행한다.", 1) +
       ln("나. 안전관리계획의 검토결과를 다음 각 호의 구분에 따라 판정한다.", 1) +
       ln("1. 적정: 안전에 필요한 조치가 구체적이고 명료하게 계획되어 건설공사의 시공상 안전성이 충분히 확보되어 있다고 인정될 때", 2) +
       ln("2. 조건부 적정: 안전성 확보에 치명적인 영향을 미치지는 아니하지만 일부 보완이 필요하다고 인정될 때", 2) +
       ln("3. 부적정: 시공 시 안전사고가 발생할 우려가 있거나 계획에 근본적인 결함이 있다고 인정될 때", 2) +
-      ln("6. 용역기간 및 방법", 0) + ln("가. 용역기간: 계약이후 안전관리계획서 검토완료 시 까지로 한다.", 1) +
+      hd("6.용역기간 및 방법") + ln("가. 용역기간: 계약이후 안전관리계획서 검토완료 시 까지로 한다.", 1) +
       ln("나. 용역방법: 용역 대상 안전관리계획서를 제공받은 후 안전관리계획 검토 기준에 따라 검토 시행 후 검토결과를 통보한다.", 1) +
-      ln("7. 기타사항", 0) + etc.map(function (x, i) { return ln(K[i] + ". " + esc(x), 1); }).join("") + ln("8. 계약당사자", 0) +
-      '<table class="ct-tb" style="text-align:center"><tr><td class="k" style="width:110px">구    분</td><td class="k" style="width:auto">갑(도급자)</td><td class="k" style="width:auto">을(수급자)</td></tr>' +
-      "<tr><td class=\"k\">상호/성명</td>" + td(p.client + (cl.rep ? " / " + cl.rep + " (인)" : "")) + "<td>" + esc(cp.cname + "/ " + cp.rep.replace(/^건축사\s*/, "")) + " " + sealMark(56) + "</td></tr>" +
-      '<tr><td class="k">사업자(법인) 번호</td>' + td(cl.bizNo) + td(cp.bizNo) + '</tr><tr><td class="k">주     소</td>' + td(cl.address) + td(cp.caddr) + '</tr><tr><td class="k">전화 / HP</td>' + td(cl.tel) + td(cp.tel) +
-      '</tr><tr><td class="k">팩스/이메일</td>' + td((cl.fax || "") + (cl.email ? "/ " + cl.email : "")) + td(cp.fax + "/ " + cp.email) + "</tr></table>" +
-      '<p class="ct-art" style="text-align:center;margin-top:10px">' + esc(cp.bank) + "    " + esc(cp.cname) + "</p>";
+      hd("7.기타사항") + etc.map(function (x, i) { return ln(K[i] + ". " + esc(x), 1); }).join("") + '<div class="ct-rule"></div>';
+    var L = function (x) { return "<div>" + x + "</div>"; };
+    var p2 = '<div class="ct-rule top"></div>' + hd("8.계약당사자") +
+      '<table class="ct-tb2"><tr class="hd"><td>구 분</td><td style="text-align:center">갑(도급자)</td><td style="text-align:center">을(수급자)</td></tr>' +
+      '<tr class="bd"><td>' + L("상호/성명") + L("&nbsp;") + L("사업자(법인) 번호") + L("주 소") + L("&nbsp;") + L("전화 / HP") + L("팩스/이메일") + "</td>" +
+      "<td>" + L(esc(p.client || "") + (cl.rep ? "/" : "")) + L(cl.rep ? esc(cl.rep) + " (인)" : "&nbsp;") + L(esc(cl.bizNo || "") || "&nbsp;") + L(esc(cl.address || "") || "&nbsp;") + L(esc(cl.tel || "") || "&nbsp;") + L(esc((cl.fax || "") + (cl.email ? "/" + cl.email : "")) || "&nbsp;") + "</td>" +
+      "<td>" + L(esc(cp.cname) + "/") + L(esc(cp.rep.replace(/^건축사\s*/, "")) + " " + sealMark(56)) + L(esc(cp.bizNo) || "&nbsp;") + L(esc(cp.caddr) || "&nbsp;") + L(esc(cp.tel) || "&nbsp;") + L(esc(cp.fax) + (cp.email ? "/ " + esc(cp.email) : "")) + "</td></tr>" +
+      '<tr class="ft"><td colspan="3"><b>' + esc(cp.bank) + "</b> " + esc(cp.cname) + "</td></tr></table>";
+    return [p1, p2];
   }
 
   function theadHTML() { return '<div class="th"><div class="c1">검 토 항 목</div><div class="c2">검 토 내 용</div><div class="c3">조치 결과</div><div class="c4">비 고</div></div>'; }
@@ -1368,9 +1378,9 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
   async function makeDoc(id, kind) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
     var map = { qgm: ["quote", "견적서 송부 공문"], cgm: ["contract", "계약서 송부 공문"], fgm: ["confirm", "검토확인서 송부 공문"], ct: [null, "용역계약서"] };
-    var m = map[kind], html = kind === "ct" ? contractHTML(p) : gongmunHTML(p, m[0]);
+    var m = map[kind], pgs = kind === "ct" ? contractPages(p) : [gongmunHTML(p, m[0])], html = pgs.join("");
     await runPdf(async function () { await document.fonts.ready; await Promise.all([document.fonts.load('400 13px "Noto Serif KR"', html), document.fonts.load('600 13px "Noto Serif KR"', html), document.fonts.load('700 22px "Noto Sans KR"', m[1])].map(function (x) { return x.catch(function () {}); }));
-      await pdfFromPages(['<div class="pb"><div class="pp">' + html + "</div></div>"], m[1].replace(/ /g, "_") + "_" + safe(p.name) + ".pdf", m[1]); });
+      await pdfFromPages(pgs.map(function (h) { return '<div class="pb"><div class="pp">' + h + "</div></div>"; }), m[1].replace(/ /g, "_") + "_" + safe(p.name) + ".pdf", m[1]); });
   }
   async function makeConfirm(id, rid) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
@@ -1443,7 +1453,7 @@ button.ot { padding: 0 14px 0 12px; } .ot svg { width: 16px; height: 16px; strok
     if (a === "delc-yes") { remove("c", id); S.confirmDel = null; if (S.selC === id) S.selC = null; return render(); }
     if (a === "addc") { var pp = get("p", S.sel); var nc = await create("c", { name: pp.client, rep: "", bizNo: "", address: "", tel: "", fax: "", email: "", contact: pp.contact || "", memo: "" }); toast("거래처 목록에 추가했습니다."); return render(); }
     if (a === "quote-pdf") return makeQuote(S.sel);
-    if (a === "confirm-pdf") return makeConfirm(S.sel);
+    if (a === "confirm-pdf") { var vp = get("p", S.sel); if (vp && !vp.verdict) toast("검토결과 판정이 비어 있습니다. 서류 카드에서 선택하세요."); return makeConfirm(S.sel); }
     if (a === "chk-save") { flushAll(); toast("저장했습니다. 확인서 PDF를 만듭니다."); return makeConfirm(b.dataset.col === "r" ? get("r", b.dataset.id).pid : S.sel, b.dataset.col === "r" ? b.dataset.id : null); }
     if (a === "sup-add") { var sid = "s" + Date.now().toString(36); edit("p", S.sel, setPath({}, "sup." + sid, { reqAt: today(), via: "공문", content: "", dueAt: "", doneAt: "", memo: "" }), 0); return render(); }
     if (a === "sit-add") { var sd0 = b.dataset.sid, sc0 = b.dataset.sec, iid = "i" + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36); edit("p", S.sel, setPath({}, "sup." + sd0 + ".it." + iid, { sec: sc0, g: supGroups(sc0)[0] || "", t: "" }), 0); return render(); }
