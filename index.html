@@ -1265,7 +1265,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     }).join("") + '</div>' + (p.contractedAt && !p.confirmSentAt && !p.paidAt ? '<div class="bar" style="margin:10px 0 0"><button type="button" class="btn sm' + (p.preSend ? " pri" : "") + '" data-act="presend" data-id="' + p.id + '">' + (p.preSend ? "✓ 입금 전 먼저 발송 (해제)" : "입금 전 먼저 발송") + '</button><span class="note">입금 확인 전에 확인서를 보내는 예외 건입니다. 입금은 미수금으로 계속 관리됩니다.</span></div>' : "") + "</section>";
     colL += h; h = "";
 
-    h += '<section class="card o4"><h2>서류 (원본 양식으로 내려받기)</h2><div class="ff" style="margin-bottom:10px">' + fld("공문 담당자 (공문 윗줄 '담당:'에 표시)", I("gstaff", p.gstaff, { ph: gongStaff({}) || "예: 김성민" })) + fld("검토결과 판정 (확인서의 “ ” 안에 들어갑니다)", selc("p", p.id, "verdict", p.verdict, [["", "선택하세요"], "적정", "조건부적정", "부적정"])) + (p.verdict ? "" : '<p class="note" style="grid-column:1/-1;color:var(--bad);margin:0">검토결과 판정을 선택하지 않으면 확인서의 “ ” 안이 빈칸으로 나옵니다.</p>') + '</div><div class="dgrid">' + [["견적서", "quote-xlsx", "", "엑셀", "quote-pdf", ""], ["견적서 송부 공문", "doc-hwp", "qgm", "한글", "doc-pdf", "qgm"], ["계약서", "doc-hwp", "ct", "한글", "doc-pdf", "ct"], ["계약서 송부 공문", "doc-hwp", "cgm", "한글", "doc-pdf", "cgm"], ["검토확인서", "doc-hwp", "cf", "한글", "confirm-pdf", ""], ["확인서 송부 공문", "doc-hwp", "fgm", "한글", "doc-pdf", "fgm"]].map(function (x) {
+    h += '<section class="card o4"><h2>서류 (원본 양식으로 내려받기)</h2><div class="ff" style="margin-bottom:10px">' + fld("공문 담당자 (공문 윗줄 '담당:'에 표시)", I("gstaff", p.gstaff, { ph: gongStaff({}) || "예: 김성민" })) + fld("검토결과 판정 (확인서의 “ ” 안에 들어갑니다)", selc("p", p.id, "verdict", p.verdict, [["", "선택하세요"], "적정", "조건부적정", "부적정"])) + (p.verdict ? "" : '<p class="note" style="grid-column:1/-1;color:var(--bad);margin:0">검토결과 판정을 선택하지 않으면 확인서의 “ ” 안이 빈칸으로 나옵니다.</p>') + '</div><div class="dgrid">' + [["견적서", "quote-xlsx", "", "엑셀", "quote-pdf", ""], ["견적서 송부 공문", "doc-hwp", "qgm", "한글", "hwp-pdf", "qgm"], ["계약서", "doc-hwp", "ct", "한글", "hwp-pdf", "ct"], ["계약서 송부 공문", "doc-hwp", "cgm", "한글", "hwp-pdf", "cgm"], ["검토확인서", "doc-hwp", "cf", "한글", "confirm-pdf", ""], ["확인서 송부 공문", "doc-hwp", "fgm", "한글", "hwp-pdf", "fgm"]].map(function (x) {
         var dis = S.gen ? " disabled" : "";
         return '<div class="drow"><span class="dn">' + x[0] + '</span><button type="button" class="btn" data-act="' + x[1] + '"' + (x[2] ? ' data-d="' + x[2] + '"' : "") + dis + ">" + x[3] + '</button><button type="button" class="btn pri" data-act="' + x[4] + '"' + (x[5] ? ' data-d="' + x[5] + '"' : "") + dis + ">PDF</button></div>"; }).join("") + '</div><div class="bar" style="margin:8px 0 0"><span class="note">공문 문안만 복사:</span><button type="button" class="lnk" data-act="copy-doc" data-d="quote">견적서</button><button type="button" class="lnk" data-act="copy-doc" data-d="contract">계약서</button><button type="button" class="lnk" data-act="copy-doc" data-d="confirm">확인서</button></div>' +
       '<p class="note" id="docnote" style="margin-top:8px">' + (S.gen ? esc(S.gen) : "거래처·금액이 비어 있으면 빈칸으로 나옵니다. 계약서 조항은 설정에서 특약을 추가할 수 있습니다. 직인은 설정에서 등록하면 자동으로 찍힙니다.") + "</p></section>";
@@ -1484,8 +1484,8 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var out = new Uint8Array(n), o = 0; ch.forEach(function (c) { out.set(c, o); o += c.length; }); return out;
   }
   var HWPIO = function () { return { CFB: window.CFB, inflate: inflateLoose, deflate: function (b) { return pipeBytes(b, new CompressionStream("deflate-raw")); } }; };
-  async function makeHwp(id, kind) {
-    var p = get("p", id); if (!p) return;
+  async function makeHwp(id, kind, ret, pObj) {
+    var p = pObj || get("p", id); if (!p) return;
     if (!window.CFB || !window.HWPFILL || !window.DecompressionStream || !window.CompressionStream) { toast("한글 파일 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
     var c = cfg(), cp = c.company, cl = clientOf(p.client) || {}, a = amounts(feeOf(p, c), c), fname, tpl, ops;
     if (kind === "ct") {
@@ -1538,6 +1538,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
         E.edit(173, " ※ 첨 부 : " + x.attach + " 끝.");
       };
     }
+    if (ret) return { out: await HWPFILL.fill(b64u8(window.HWPT[tpl]), ops, HWPIO()), fname: fname };
     S.gen = "한글 파일을 만드는 중…"; render();
     try {
       var out = await HWPFILL.fill(b64u8(window.HWPT[tpl]), ops, HWPIO());
@@ -1619,6 +1620,52 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var p2 = hwImg("c1") + hwTx(X, 156.5, W, 13.2, 21, (p.client || "") + (cl.rep ? "/ " + cl.rep + " (인)" : "")) + hwTx(X, 219.2, W, 13.2, 21, cl.bizNo || "") + hwTx(X, 251.2, W, 13.2, 21, cl.address || "") + hwTx(X, 313.9, W, 13.2, 21, cl.tel || "") + hwTx(X, 347.8, W, 13.2, 21, (cl.fax || "") + (cl.email ? "/" + cl.email : "")) + hwSeal(535, 197, 58);
     return [p1, p2];
   }
+
+  /* ===== 한글 문서를 직접 그려서(rhwp) PDF로 ===== */
+  var RHWP = null;
+  async function rhwpLoad() {
+    if (RHWP) return RHWP;
+    var base = "https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.2/", m = await import(base + "rhwp.js");
+    await m.default({ module_or_path: base + "rhwp_bg.wasm" }); RHWP = m; return m;
+  }
+  function svgChars(svg) {
+    var out = [], re = /<text([^>]*)>([^<]*)<\/text>/g, m;
+    while ((m = re.exec(svg))) { var x = /\bx="([\d.]+)"/.exec(m[1]), y = /\by="([\d.]+)"/.exec(m[1]); if (x && y) out.push({ x: +x[1], y: +y[1], t: m[2].replace(/&[a-z]+;/g, "?") }); }
+    return out;
+  }
+  function seekSeal(chars, want, occ) {   // 글자열 want 가 놓인 자리(가운데 x, 기준선 y)를 찾는다
+    var str = "", map = []; chars.forEach(function (c, i) { for (var k = 0; k < c.t.length; k++) { str += c.t[k]; map.push(i); } });
+    var at = occ === "first" ? str.indexOf(want) : str.lastIndexOf(want); if (at < 0) return null;
+    var a = chars[map[at]], b = chars[map[at + want.length - 1]]; return { x: (a.x + b.x + 14) / 2, y: a.y };
+  }
+  async function hwpPageUrls(bytes, seals) {
+    var R = await rhwpLoad(), doc = new R.HwpDocument(bytes), n = doc.pageCount(), urls = [], simg = {};
+    for (var i = 0; i < seals.length; i++) { var su = sealUrl(seals[i].k); if (su && !simg[seals[i].k]) simg[seals[i].k] = await new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = su; }); }
+    for (var pg = 0; pg < n; pg++) {
+      var svg = doc.renderPageSvg(pg), w = 794, h = 1123, cv = document.createElement("canvas"); cv.width = w * 2; cv.height = h * 2;
+      var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+      var img = await new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); });
+      cx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src);
+      var chars = svgChars(svg);
+      seals.forEach(function (sl) { var im = simg[sl.k]; if (!im) return; var at = seekSeal(chars, sl.m, sl.occ); if (!at) return; var sz = sl.sz * 2; cx.drawImage(im, (at.x + (sl.dx || 0)) * 2 - sz / 2, (at.y - 6) * 2 - sz / 2, sz, sz); });
+      urls.push(cv.toDataURL("image/jpeg", 0.93));
+    }
+    doc.free(); return urls;
+  }
+  var HWSEAL = { ct: [{ m: "박영길", k: "seal", sz: 58, dx: 8 }], cf: [{ m: "박영길", k: "seal", sz: 54, dx: 12 }, { m: "(인)", k: "seal2", sz: 46, occ: "first" }] };
+  function hwSealsFor(kind) { return HWSEAL[kind] || [{ m: "박영길", k: "seal", sz: 64, dx: 12 }]; }
+  async function makeHwpPdf(id, kind) {
+    var p = get("p", id); if (!p || !pdfGuard()) return;
+    var titles = { qgm: "견적서 송부 공문", cgm: "계약서 송부 공문", fgm: "검토확인서 송부 공문", ct: "용역계약서" };
+    await runPdf(async function () {
+      S.gen = "한글 문서 엔진을 불러오는 중… (처음 한 번은 오래 걸릴 수 있습니다)"; var m = $("#docnote"); if (m) m.textContent = S.gen;
+      var bh = await makeHwp(id, kind, true), urls = await hwpPageUrls(bh.out, hwSealsFor(kind));
+      var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+      urls.forEach(function (u, i) { if (i) pdf.addPage(); pdf.addImage(u, "JPEG", 0, 0, 210, 297, undefined, "FAST"); });
+      pdf.setProperties({ title: titles[kind] });
+      S.pdf = { name: bh.fname.replace(/\.hwp$/, ".pdf"), title: titles[kind], pages: urls, blob: pdf.output("blob") };
+    });
+  }
   async function makeDoc(id, kind) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
     var map = { qgm: ["quote", "견적서 송부 공문"], cgm: ["contract", "계약서 송부 공문"], fgm: ["confirm", "검토확인서 송부 공문"], ct: [null, "용역계약서"] };
@@ -1631,6 +1678,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var rr = rid ? get("r", rid) : null;
     if (rr) p = Object.assign({}, p, { chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
+      var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); }
       var chunks = chunksFor(p), AVAIL = 926, host = $("#paperHost");
       host.innerHTML = '<div class="pp op" id="meas" style="position:absolute;left:0;top:0;visibility:hidden"></div>'; var meas = $("#meas");
       meas.innerHTML = theadHTML() + chunks.map(function (c) { return c.html; }).join(""); var text = meas.textContent;
@@ -1645,7 +1693,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
         if (extra) cur.parts.push('<div style="height:22px"></div>'); cur.parts.push(c.html); cur.h += extra + c.h;
       });
       var n = pages.length, dt = p.confirmSentAt || today();
-      await pdfFromPages([window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; })),
+      await pdfFromPages([cov ? '<img src="' + cov + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">' : window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; })),
         (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서");
     });
   }
@@ -1709,6 +1757,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     if (a === "rconfirm-pdf") return makeConfirm(get("r", id).pid, id);
     if (a === "doc-pdf") return makeDoc(S.sel, b.dataset.d);
     if (a === "doc-hwp") return makeHwp(S.sel, b.dataset.d);
+    if (a === "hwp-pdf") return makeHwpPdf(S.sel, b.dataset.d);
     if (a === "quote-xlsx") return makeQuoteXlsx(S.sel);
     if (a === "copy-doc") { var q = get("p", S.sel), kind = b.dataset.d; S.copy = { title: { quote: "견적서 송부 공문 문안", contract: "계약서 송부 문안", confirm: "검토확인서 송부 공문 문안" }[kind], text: docText(q, kind) }; return dlgRender(); }
     if (a === "copy-do") {
