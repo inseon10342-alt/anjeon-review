@@ -1467,7 +1467,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   async function makeQuote(id) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
     await runPdf(async function () { await document.fonts.ready; await Promise.all([document.fonts.load('400 13px "Noto Serif KR"', quoteHTML(p)), document.fonts.load('700 30px "Noto Sans KR"', "견적서")].map(function (x) { return x.catch(function () {}); }));
-      await pdfFromPages(['<div class="pb"><div class="pp">' + quoteHTML(p) + "</div></div>"], "견적서_" + safe(p.name) + ".pdf", "견적서"); });
+      await pdfFromPages((window.HWBG ? hwGong(p, "quote") : []).concat(['<div class="pb"><div class="pp">' + quoteHTML(p) + "</div></div>"]), "견적서_" + safe(p.name) + ".pdf", "견적서"); });
   }
 
   /* ===== 원본 한글(HWP) 양식에 내용만 채워 내려받기 ===== */
