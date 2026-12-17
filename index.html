@@ -1101,6 +1101,9 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var p = get("p", r.pid);
     return '<div class="rr"><div class="bar" style="margin:0 0 8px"><b>' + rNth(r) + '차 재검토</b></div><div class="ff">' +
       fld("원 용역", '<input type="text" value="' + esc(p ? p.name : "(삭제된 용역)") + '" disabled>', "wide") +
+      fld("거래처 (변경된 경우 입력 · 비우면 원 용역 거래처)", inp("r", r.id, "client", r.client, { list: "cl-list", ph: p ? p.client : "" })) +
+      '<datalist id="cl-list">' + list("c").map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + "</datalist>" +
+      (r.client && r.client !== (p && p.client) ? '<p class="note" style="grid-column:1/-1">' + (clientOf(r.client) ? "재검토 계약서는 이 거래처(" + esc(r.client) + ") 정보로 작성됩니다." : "거래처 목록에 없는 이름입니다. 계약서의 대표자·사업자번호·주소는 빈칸으로 나옵니다. 거래처 탭에서 추가하세요.") + "</p>" : "") +
       fld("재검토 사유 (공법변경 내용)", inp("r", r.id, "reason", r.reason), "wide") +
       fld("재검토 구분", selc("r", r.id, "kind", r.kind, ["일반", "취약"])) +
       fld("협의 금액 (VAT 포함, 비우면 단가 적용)", inp("r", r.id, "feeIncl", inclShow(r, c), { t: "money", ph: won(amounts(reFee({ kind: r.kind }, c), c).total) })) +
@@ -1487,7 +1490,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   async function makeHwp(id, kind, ret, pObj) {
     var rr = kind === "rct" ? get("r", id) : null, p = pObj || (rr ? get("p", rr.pid) : get("p", id)); if (!p || (kind === "rct" && !rr)) return;
     if (!window.CFB || !window.HWPFILL || !window.DecompressionStream || !window.CompressionStream) { toast("한글 파일 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
-    var c = cfg(), cp = c.company, cl = clientOf(p.client) || {}, a = amounts(rr ? reFee(rr, c) : feeOf(p, c), c), fname, tpl, ops;
+    var c = cfg(), cp = c.company, cn = (rr && rr.client) || p.client || "", cl = clientOf(cn) || {}, a = amounts(rr ? reFee(rr, c) : feeOf(p, c), c), fname, tpl, ops;
     if (kind === "ct" || kind === "rct") {
       var d = pd(rr ? (rr.contractedAt || today()) : (p.contractedAt || p.contractSentAt || today())), etc = [], sf = String(c.suffix || "안전관리계획서 검토용역"), ttl = rr ? (p.name || "") + " " + (/재검토/.test(sf) ? sf : sf.replace("검토", "재검토")) : titleOf(p);
       String(c.contractExtra || "").split(/\n/).filter(function (x) { return x.trim(); }).forEach(function (x) { etc.push(x.trim()); });
@@ -1497,7 +1500,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
         E.edit(24, function (t) { return t.replace(/:.*$/, ": " + (p.site || "")); });
         E.edit(28, function (t) { return t.replace(/:.*$/, ": " + (d ? d.getFullYear() + "년  " + pad(d.getMonth() + 1) + "월  " + pad(d.getDate()) + "일" : "년   월   일")); });
         E.edit(32, function (t) { return t.replace(/:.*$/, ": " + (a.total != null ? " 일금 " + koAmt(a.total) + "원정 ( ￦" + won(a.total) + " )/ 부가세포함" : " (금액 미정)")); });
-        E.edit(110, (p.client || "") + (cl.rep ? "/ " + cl.rep + " (인)" : "")); E.edit(124, cl.bizNo || "");
+        E.edit(110, cn + (cl.rep ? "/ " + cl.rep + " (인)" : "")); E.edit(124, cl.bizNo || "");
         E.edit(138, cl.address || ""); E.edit(152, cl.tel || ""); E.edit(166, (cl.fax || "") + (cl.email ? "/" + cl.email : ""));
         var ke = function (i, v) { if (v) E.edit(i, v); };   /* 설정이 비어 있으면 원본 문구 유지 */
         if (cp.cname && cp.rep) ke(114, cp.cname + "/ " + String(cp.rep).replace(/^건축사\s*/, "") + " (인)");
@@ -1676,7 +1679,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   async function makeConfirm(id, rid) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
     var rr = rid ? get("r", rid) : null;
-    if (rr) p = Object.assign({}, p, { chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
+    if (rr) p = Object.assign({}, p, { client: rr.client || p.client, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
       var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); }
       var chunks = chunksFor(p), AVAIL = 926, host = $("#paperHost");
