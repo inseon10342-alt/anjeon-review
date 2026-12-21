@@ -1114,7 +1114,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       fld("입금일", inp("r", r.id, "paidAt", r.paidAt, { t: "date" })) +
       fld("확인서 발송일", inp("r", r.id, "confirmSentAt", r.confirmSentAt, { t: "date" })) +
       fld("비고", inp("r", r.id, "memo", r.memo), "wide") + "</div>" +
-      '<div class="bar" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="togrchk" data-id="' + r.id + '">' + (S.openR === r.id ? "검토의견서 접기" : "검토의견서 체크") + '</button><button type="button" class="btn sm pri" data-act="rconfirm-pdf" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 확인서 PDF</button><button type="button" class="btn sm" data-act="rct-hwp" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 계약서 한글</button><button type="button" class="btn sm pri" data-act="rct-pdf" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 계약서 PDF</button><span class="note">' + (r.verdict ? "판정 " + esc(r.verdict) + " · " : "") + chkProgress(r) + "/" + GRP.length + ' 항목 체크</span></div>' + (S.openR === r.id ? '<div class="rchk">' + chkBody("r", r) + "</div>" : "") +
+      '<div class="bar" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="togrchk" data-id="' + r.id + '">' + (S.openR === r.id ? "검토의견서 접기" : "검토의견서 체크") + '</button><button type="button" class="btn sm pri" data-act="rconfirm-pdf" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 확인서 PDF</button><button type="button" class="btn sm" data-act="rgm-hwp" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 공문 한글</button><button type="button" class="btn sm" data-act="rct-hwp" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 계약서 한글</button><button type="button" class="btn sm pri" data-act="rct-pdf" data-id="' + r.id + '"' + (S.gen ? " disabled" : "") + '>재검토 계약서 PDF</button><span class="note">' + (r.verdict ? "판정 " + esc(r.verdict) + " · " : "") + chkProgress(r) + "/" + GRP.length + ' 항목 체크</span></div>' + (S.openR === r.id ? '<div class="rchk">' + chkBody("r", r) + "</div>" : "") +
       '<div class="amt"><div><span>공급가액</span><b>' + won(a.fee) + '</b></div><div><span>부가세</span><b>' + won(a.vat) + '</b></div><div><span>합계 / 미수금</span><b>' + won(a.total) + (un ? ' / <span style="color:var(--bad)">' + won(un) + "</span>" : "") + "</b></div></div>" +
       '<p class="basis">' + (due ? "검토기한 " + kdate(due) + " " + (r.submittedAt ? "" : "(" + dday(due).t + ")") : "접수일(또는 계약일)을 입력하면 검토기한이 계산됩니다.") + '</p>' +
       '<div class="bar" style="margin:10px 0 0">' + (S.confirmDel === "r" + r.id ? '<span class="confirm">이 재검토를 삭제할까요?<button type="button" class="btn bad" data-act="delr-yes" data-id="' + r.id + '">삭제</button><button type="button" class="btn" data-act="del-no">취소</button></span>' : '<button type="button" class="btn bad sm" data-act="delr" data-id="' + r.id + '">재검토 삭제</button>') + "</div></div>";
@@ -1526,7 +1526,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       };
     } else {
       var map = { qgm: "quote", cgm: "contract", fgm: "confirm" }, x = docParts(p, map[kind]), staff = gongStaff(p);
-      tpl = "gm"; fname = ({ qgm: "견적서_송부_공문_", cgm: "계약서_송부_공문_", fgm: "검토확인서_송부_공문_" })[kind] + safe(p.name) + ".hwp";
+      tpl = "gm"; fname = ({ qgm: "견적서_송부_공문_", cgm: "계약서_송부_공문_", fgm: (p._rn ? "재검토확인서_송부_공문_" : "검토확인서_송부_공문_") })[kind] + safe(p.name) + (p._rn ? "_" + p._rn + "차" : "") + ".hwp";
       ops = function (r, E) {
         E.edit(12, function (t) { return t.replace(/담당:\S*\s*$/, "담당:" + staff); });
         E.edit(30, "문서번호  " + x.no);
@@ -1760,6 +1760,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     if (a === "sup-del") { S.confirmDel = "s" + id; return render(); }
     if (a === "sup-del-yes") { edit("p", S.sel, setPath({}, "sup." + id + ".del", true), 0); S.confirmDel = null; return render(); }
     if (a === "togrchk") { S.openR = S.openR === id ? null : id; return render(); }
+    if (a === "rgm-hwp") { var rg = get("r", id), pg0 = rg && get("p", rg.pid); if (!pg0) return; return makeHwp(rg.pid, "fgm", false, Object.assign({}, pg0, { client: rg.client || pg0.client, confirmSentAt: rg.confirmSentAt || rg.submittedAt || "", _rn: rNth(rg), gstaff: rg.gstaff || "전인선" })); }
     if (a === "rct-hwp") return makeHwp(id, "rct");
     if (a === "rct-pdf") return makeHwpPdf(id, "rct");
     if (a === "rconfirm-pdf") return makeConfirm(get("r", id).pid, id);
