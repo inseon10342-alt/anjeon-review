@@ -1570,7 +1570,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     return hwImg("cf") + hwTx(249, 293, 460, F, 25, "■ " + gu + " 건설(건축)공사 안전관리계획 검토기관", "white-space:nowrap") +
       C(472.5, 391, 360, p.name || "") + C(472.5, 420, 360, p.site || "") + C(397.5, 449, 120, ymPlan(p.startPlan)) + C(660.5, 449, 120, ymPlan(p.endPlan)) + C(472.5, 503, 360, ci != null ? won(ci) + "원 (VAT포함)" : "") +
       C(408, 645, 640, "안전관리계획서 내용을 확인하였으며 검토결과 “" + (p.verdict || "") + "”입니다.") +
-      hwTx(456, 932, 200, F, 25, dt ? dt.getFullYear() + " 년  " + pad(dt.getMonth() + 1) + " 월  " + pad(dt.getDate()) + " 일" : "", "text-align:right;white-space:nowrap") + hwTx(438, 1046, 300, F, 25, to, "white-space:nowrap") + hwSeal(618, 1031, 54) + hwSeal(372, 275, 46, "seal2");
+      hwTx(456, 932, 200, F, 25, dt ? dt.getFullYear() + " 년  " + pad(dt.getMonth() + 1) + " 월  " + pad(dt.getDate()) + " 일" : "", "text-align:right;white-space:nowrap") + hwTx(438, 1046, 300, F, 25, to, "white-space:nowrap") + hwSeal(641, 1032, 64) + hwSeal(370, 271, 52, "seal2");
   }
 
   /* ===== 견적서: 원본 엑셀 양식 ===== */
@@ -1681,7 +1681,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var rr = rid ? get("r", rid) : null;
     if (rr) p = Object.assign({}, p, { client: rr.client || p.client, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
-      var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); }
+      var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); toast("원본 한글 엔진을 불러오지 못해 간이 양식으로 출력합니다 (직인 위치가 다를 수 있음)"); }
       var chunks = chunksFor(p), AVAIL = 926, host = $("#paperHost");
       host.innerHTML = '<div class="pp op" id="meas" style="position:absolute;left:0;top:0;visibility:hidden"></div>'; var meas = $("#meas");
       meas.innerHTML = theadHTML() + chunks.map(function (c) { return c.html; }).join(""); var text = meas.textContent;
