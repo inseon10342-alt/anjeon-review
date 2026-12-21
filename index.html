@@ -1104,6 +1104,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       fld("거래처 (변경된 경우 입력 · 비우면 원 용역 거래처)", inp("r", r.id, "client", r.client, { list: "cl-list", ph: p ? p.client : "" })) +
       '<datalist id="cl-list">' + list("c").map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + "</datalist>" +
       (r.client && r.client !== (p && p.client) ? '<p class="note" style="grid-column:1/-1">' + (clientOf(r.client) ? "재검토 계약서는 이 거래처(" + esc(r.client) + ") 정보로 작성됩니다." : "거래처 목록에 없는 이름입니다. 계약서의 대표자·사업자번호·주소는 빈칸으로 나옵니다. 거래처 탭에서 추가하세요.") + "</p>" : "") +
+      fld("공문 담당자 (재검토확인서 PDF 맨 앞 공문의 '담당:')", inp("r", r.id, "gstaff", r.gstaff, { ph: "전인선" })) +
       fld("재검토 사유 (공법변경 내용)", inp("r", r.id, "reason", r.reason), "wide") +
       fld("재검토 구분", selc("r", r.id, "kind", r.kind, ["일반", "취약"])) +
       fld("협의 금액 (VAT 포함, 비우면 단가 적용)", inp("r", r.id, "feeIncl", inclShow(r, c), { t: "money", ph: won(amounts(reFee({ kind: r.kind }, c), c).total) })) +
@@ -1330,12 +1331,12 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   function recvLine(p) { var cl = clientOf(p.client), ct = p.contact || (cl && cl.contact) || ""; return (p.client || "") + (ct ? " " + ct + "님" : ""); }
   function docParts(p, kind) {
     var c = cfg(), d = kind === "quote" ? p.quoteSentAt : kind === "confirm" ? p.confirmSentAt : p.contractSentAt, gu = p.requestFrom === "구청", me = gu ? "귀 청" : "귀 사";
-    var nm = "『" + (p.name || "") + " 안전관리계획서』", dt = pd(d || today());
+    var rn = p._rn ? "(변경" + p._rn + "차)" : "", nm = "『" + (p.name || "") + " 안전관리계획서" + rn + "』", dt = pd(d || today());
     var ttl = { quote: "검토 견적서 제출", contract: "검토용역 계약서 송부", confirm: "검토결과 제출" }[kind];
     var body = { quote: [me + "의 무궁한 발전을 기원합니다.", me + "에서 의뢰하신 " + nm + "검토건 관련하여 첨부와 같이 견적서를 제출합니다."],
       contract: [me + "의 무궁한 발전을 기원합니다.", me + "에서 의뢰하신 " + nm + "검토건 관련하여 첨부와 같이 용역계약서를 송부하오니 날인 후 회신하여 주시기 바랍니다."],
       confirm: [me + "의 무궁한 발전을 기원합니다.", me + "에서 " + (gu ? "지정해주신 " : "의뢰하신 ") + nm + "검토건 관련하여 첨부와 같이 검토결과를 제출합니다."] }[kind];
-    var at = { quote: "견적서  -  1부.", contract: "용역계약서  -  2부.", confirm: "건설공사 안전관리계획서 확인서  -  1부." }[kind];
+    var at = { quote: "견적서  -  1부.", contract: "용역계약서  -  2부.", confirm: "건설공사 안전관리계획서 확인서" + rn + "  -  1부." }[kind];
     var cn = String(p.contact || (clientOf(p.client) || {}).contact || "").trim();
     return { no: "유토 제 " + iso(dt) + "호", date: dt ? dt.getFullYear() + ". " + pad(dt.getMonth() + 1) + ". " + pad(dt.getDate()) : "", to: (p.client || "") + (gu ? "장" : "") + " 귀하", ref: cn || "업무담당자", title: nm + ttl, body: body, attach: at };
   }
@@ -1681,6 +1682,8 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     var rr = rid ? get("r", rid) : null;
     if (rr) p = Object.assign({}, p, { client: rr.client || p.client, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
+      var gong = null;
+      if (rr) { try { S.gen = "공문을 만드는 중…"; var gp = Object.assign({}, p, { _rn: rNth(rr), gstaff: rr.gstaff || "전인선" }), gh = await makeHwp(id, "fgm", true, gp); gong = (await hwpPageUrls(gh.out, hwSealsFor("fgm")))[0]; } catch (e) { gong = null; if (window.console) console.error(e); toast("공문을 만들지 못했습니다. 한글 엔진을 불러오지 못한 경우입니다."); } }
       var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); toast("원본 한글 엔진을 불러오지 못해 간이 양식으로 출력합니다 (직인 위치가 다를 수 있음)"); }
       var chunks = chunksFor(p), AVAIL = 926, host = $("#paperHost");
       host.innerHTML = '<div class="pp op" id="meas" style="position:absolute;left:0;top:0;visibility:hidden"></div>'; var meas = $("#meas");
@@ -1696,7 +1699,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
         if (extra) cur.parts.push('<div style="height:22px"></div>'); cur.parts.push(c.html); cur.h += extra + c.h;
       });
       var n = pages.length, dt = p.confirmSentAt || today();
-      await pdfFromPages([cov ? '<img src="' + cov + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">' : window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; })),
+      await pdfFromPages((gong ? ['<img src="' + gong + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">'] : []).concat([cov ? '<img src="' + cov + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">' : window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; }))),
         (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서");
     });
   }
