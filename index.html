@@ -1683,7 +1683,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     if (rr) p = Object.assign({}, p, { client: rr.client || p.client, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
       var gong = null, gp = null;
-      if (rr) { try { S.gen = "공문을 만드는 중…"; gp = Object.assign({}, p, { _rn: rNth(rr), gstaff: rr.gstaff || "전인선" }), gh = await makeHwp(id, "fgm", true, gp); gong = (await hwpPageUrls(gh.out, hwSealsFor("fgm")))[0]; } catch (e) { gong = null; if (window.console) console.error(e); toast("공문을 만들지 못했습니다: " + String(e && e.message || e).slice(0, 80)); } }
+      { try { S.gen = "공문을 만드는 중…"; gp = rr ? Object.assign({}, p, { _rn: rNth(rr), gstaff: rr.gstaff || "전인선" }) : p, gh = await makeHwp(id, "fgm", true, gp); gong = (await hwpPageUrls(gh.out, hwSealsFor("fgm")))[0]; } catch (e) { gong = null; if (window.console) console.error(e); toast("공문을 만들지 못했습니다: " + String(e && e.message || e).slice(0, 80)); } }
       var cov = null; try { S.gen = "한글 문서 엔진을 불러오는 중…"; var bh = await makeHwp(id, "cf", true, p); cov = (await hwpPageUrls(bh.out, hwSealsFor("cf")))[0]; } catch (e) { cov = null; if (window.console) console.error(e); toast("원본 한글 엔진을 불러오지 못해 간이 양식으로 출력합니다 (직인 위치가 다를 수 있음)"); }
       var chunks = chunksFor(p), AVAIL = 926, host = $("#paperHost");
       host.innerHTML = '<div class="pp op" id="meas" style="position:absolute;left:0;top:0;visibility:hidden"></div>'; var meas = $("#meas");
@@ -1700,7 +1700,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       });
       var n = pages.length, dt = p.confirmSentAt || today();
       await pdfFromPages((gong ? ['<img src="' + gong + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">'] : []).concat([cov ? '<img src="' + cov + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">' : window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; }))),
-        (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서" + (rr ? (gong ? " (공문 포함)" : " (공문 없음)") : ""));
+        (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서" + (gong ? " (공문 포함)" : " (공문 없음)"));
     });
   }
   function dlgRender() {
