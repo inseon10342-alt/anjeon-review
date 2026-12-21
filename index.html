@@ -1104,6 +1104,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       fld("거래처 (변경된 경우 입력 · 비우면 원 용역 거래처)", inp("r", r.id, "client", r.client, { list: "cl-list", ph: p ? p.client : "" })) +
       '<datalist id="cl-list">' + list("c").map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + "</datalist>" +
       (r.client && r.client !== (p && p.client) ? '<p class="note" style="grid-column:1/-1">' + (clientOf(r.client) ? "재검토 계약서는 이 거래처(" + esc(r.client) + ") 정보로 작성됩니다." : "거래처 목록에 없는 이름입니다. 계약서의 대표자·사업자번호·주소는 빈칸으로 나옵니다. 거래처 탭에서 추가하세요.") + "</p>" : "") +
+      fld("착공예정 (예: 2026.04. · 비우면 원 용역 값)", inp("r", r.id, "startPlan", r.startPlan, { ph: p ? p.startPlan : "" })) + fld("준공예정 (예: 2026.11. · 비우면 원 용역 값)", inp("r", r.id, "endPlan", r.endPlan, { ph: p ? p.endPlan : "" })) +
       fld("공문 담당자 (재검토확인서 PDF 맨 앞 공문의 '담당:')", inp("r", r.id, "gstaff", r.gstaff, { ph: "전인선" })) +
       fld("재검토 사유 (공법변경 내용)", inp("r", r.id, "reason", r.reason), "wide") +
       fld("재검토 구분", selc("r", r.id, "kind", r.kind, ["일반", "취약"])) +
@@ -1680,7 +1681,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   async function makeConfirm(id, rid) {
     var p = get("p", id); if (!p || !pdfGuard()) return;
     var rr = rid ? get("r", rid) : null;
-    if (rr) p = Object.assign({}, p, { client: rr.client || p.client, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
+    if (rr) p = Object.assign({}, p, { client: rr.client || p.client, startPlan: rr.startPlan || p.startPlan, endPlan: rr.endPlan || p.endPlan, chk: rr.chk || {}, verdict: rr.verdict || "", confirmSentAt: rr.confirmSentAt || rr.submittedAt || "" });
     await runPdf(async function () {
       var gong = null, gp = null;
       { try { S.gen = "공문을 만드는 중…"; gp = rr ? Object.assign({}, p, { _rn: rNth(rr), gstaff: rr.gstaff || "전인선" }) : p, gh = await makeHwp(id, "fgm", true, gp); gong = (await hwpPageUrls(gh.out, hwSealsFor("fgm")))[0]; } catch (e) { gong = null; if (window.console) console.error(e); toast("공문을 만들지 못했습니다: " + String(e && e.message || e).slice(0, 80)); } }
