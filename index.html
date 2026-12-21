@@ -1402,7 +1402,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
   function chunksFor(p) {
     var ch = [], first = true, tk = siteTok(p), sub = String(p.site || "").replace(/^서울특별시\s*/, "");
     SEC.forEach(function (s) { s.groups.forEach(function (g, gi) {
-      if (gi === 0) { ch.push({ html: (first ? "<h1>[붙임] 건설공사 안전관리계획서 검토 의견서</h1>" : "") + "<h2>" + esc(s.title) + (s.id === "s1" && p.site ? " (" + esc(String(p.site).trim().replace(/^서울(특별)?시\s*/, "")) + ")" : "") + "</h2>" + theadHTML() + grpHTML(s, g, p), cont: false, sec: !first }); first = false; }
+      if (gi === 0) { ch.push({ html: (first ? "<h1>[붙임] 건설공사 안전관리계획서 검토 의견서</h1>" : "") + "<h2>" + esc(s.title) + (p.site ? " (" + esc(String(p.site).trim().replace(/^서울(특별)?시\s*/, "")) + ")" : "") + "</h2>" + theadHTML() + grpHTML(s, g, p), cont: false, sec: !first }); first = false; }
       else ch.push({ html: grpHTML(s, g, p), cont: true, sec: false });
     }); });
     return ch;
