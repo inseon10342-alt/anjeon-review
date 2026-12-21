@@ -1700,7 +1700,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
       });
       var n = pages.length, dt = p.confirmSentAt || today();
       await pdfFromPages((gong ? ['<img src="' + gong + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">'] : []).concat([cov ? '<img src="' + cov + '" style="position:absolute;left:0;top:0;width:794px;height:1123px" alt="">' : window.HWBG && window.HWBG.cf ? hwConfirm(p) : '<div class="pb"><div class="pp cvp">' + coverHTML(p) + "</div></div>"].concat(pages.map(function (pg, i) { return '<div class="pb"><div class="pp op">' + pg.parts.join("") + "</div></div>"; }))),
-        (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서");
+        (rr ? "안전관리계획서_재검토확인서_" : "안전관리계획서_검토확인서_") + safe(p.name) + ".pdf", "건설공사 안전관리계획서 확인서·검토 의견서" + (rr ? (gong ? " (공문 포함)" : " (공문 없음)") : ""));
     });
   }
   function dlgRender() {
