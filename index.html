@@ -1655,7 +1655,7 @@ window.HWPT = {gm:"0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABA
     }
     doc.free(); return urls;
   }
-  var HWSEAL = { ct: [{ m: "박영길", k: "seal", sz: 58, dx: 8 }], rct: [{ m: "(인)", k: "seal", sz: 54, dx: -3 }], cf: [{ m: "(인)", k: "seal", sz: 54, dx: -3 }, { m: "(인)", k: "seal2", sz: 46, occ: "first" }] };
+  var HWSEAL = { ct: [{ m: "박영길", k: "seal", sz: 58, dx: 8 }], rct: [{ m: "(인)", k: "seal", sz: 54, dx: -3 }], cf: [{ m: "(인)", k: "seal", sz: 64, dx: -3 }, { m: "(인)", k: "seal2", sz: 52, occ: "first" }] };
   function hwSealsFor(kind) { return HWSEAL[kind] || [{ m: "박영길", k: "seal", sz: 64, dx: 12 }]; }
   async function makeHwpPdf(id, kind) {
     var p = kind === "rct" ? get("r", id) : get("p", id); if (!p || !pdfGuard()) return;
